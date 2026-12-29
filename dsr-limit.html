@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>스트레스 DSR 대출 한도 계산기 (1·2금융권·연소득별 최대 주담대)</title>
+  <meta name="description" content="연소득, 대출 금리, 만기, 기존 대출 연간 원리금, 스트레스 DSR 가산금리를 입력해 1금융권(40%)·2금융권(50%) 기준 예상 최대 대출 한도를 10초 만에 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --yellow-bg: #fef3c7;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero.warn { background: var(--yellow-bg); }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero.warn .value { color: #92400e; font-size: 26px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.red { color: var(--red); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+    .tip-box.warn { background: var(--yellow-bg); color: #92400e; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>스트레스 DSR 대출 한도 계산기</h1>
+      <p>연소득·금리·기존 대출과 스트레스 DSR을 반영한 최대 대출 가능액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="income">연소득 (세전 근로·사업소득 합계)</label>
+        <div class="input-wrap">
+          <input type="number" id="income" value="7000" min="0" step="500" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('income', 4000)">4,000만</button>
+          <button class="preset-btn" onclick="setVal('income', 6000)">6,000만</button>
+          <button class="preset-btn" onclick="setVal('income', 8000)">8,000만</button>
+          <button class="preset-btn" onclick="setVal('income', 10000)">1억</button>
+          <button class="preset-btn" onclick="setVal('income', 15000)">1.5억</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>금융권 DSR 한도 기준</label>
+        <div class="tabs-2" id="dsrTabs">
+          <button class="tab-btn active" data-dsr="0.40" onclick="setDsr(0.40)">1금융권 (시중은행)<br><strong>DSR 40%</strong></button>
+          <button class="tab-btn" data-dsr="0.50" onclick="setDsr(0.50)">2금융권 (보험·상호금융)<br><strong>DSR 50%</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>스트레스 DSR 가산금리 (금리 유형별)</label>
+        <span class="hint">미래 금리 상승 위험을 반영해 심사 금리에 가산금리를 더해 한도를 산정합니다.</span>
+        <div class="tabs-3" id="stressTabs">
+          <button class="tab-btn active" data-stress="1.5" onclick="setStress(1.5)">변동형<br><strong>+1.50%p</strong></button>
+          <button class="tab-btn" data-stress="0.9" onclick="setStress(0.9)">혼합·주기형<br><strong>+0.90%p</strong></button>
+          <button class="tab-btn" data-stress="0" onclick="setStress(0)">미적용 (기본)<br><strong>+0.00%p</strong></button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label for="rate">예상 대출 금리 (연)</label>
+          <div class="input-wrap">
+            <input type="number" id="rate" value="4.2" min="0" max="20" step="0.1" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="years">대출 만기 (원리금균등)</label>
+          <div class="input-wrap">
+            <input type="number" id="years" value="30" min="1" max="50" step="5" />
+            <span>년</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="existingAnnual">기존 대출 연간 원리금 상환액 (선택)</label>
+        <span class="hint">신용대출·마이너스통장·자동차할부 등 현재 보유 중인 대출의 1년 치 원금+이자 합계</span>
+        <div class="input-wrap">
+          <input type="number" id="existingAnnual" value="0" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('existingAnnual', 0)">없음 (0원)</button>
+          <button class="preset-btn" onclick="setVal('existingAnnual', 600)">연 600만</button>
+          <button class="preset-btn" onclick="setVal('existingAnnual', 1200)">연 1,200만</button>
+          <button class="preset-btn" onclick="setVal('existingAnnual', 2000)">연 2,000만</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero" id="resultHero">
+        <div class="label">예상 최대 대출 가능 한도 (스트레스 DSR 반영)</div>
+        <div class="value" id="maxLoan">0원</div>
+        <div class="sub-val" id="heroSub">심사 적용 금리 0% · 예상 월 원리금 0원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">스트레스 미적용 시 한도</div>
+          <div class="s-val" id="baseLoanBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">스트레스 DSR 한도 감소액</div>
+          <div class="s-val red" id="diffLoanBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">DSR 한도 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 실제 은행 심사에서는 LTV(담보인정비율), 방공제(최우선변제금), 신용점수, 주택 보유 수에 따라 최종 한도가 더 낮아질 수 있습니다.<br />
+        * 부부 합산 소득으로 신청하면 두 사람의 연소득과 기존 대출을 모두 합산해 DSR 한도를 계산합니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 스트레스 DSR이 적용되면 대출 한도가 왜 줄어드나요?</h3>
+      <p>실제 내는 이자가 올라가는 것은 아니지만, 은행이 한도를 심사할 때 <strong>가상의 가산금리(스트레스 금리)</strong>를 더해 연간 원리금 부담을 더 크게 잡기 때문에 대출 가능 원금이 줄어듭니다. 변동형보다 <strong>주기형·혼합형(고정기간 긴 상품)</strong>을 선택할수록 가산금리가 낮아 한도가 더 많이 나옵니다.</p>
+      <h3>2. 전세자금대출이나 디딤돌·보금자리론도 DSR에 포함되나요?</h3>
+      <p>정책모기지(디딤돌·보금자리론·신생아 특례)와 중도금대출, 소액 생계비 대출 등은 원칙적으로 <strong>DSR 규제에서 제외</strong>됩니다. 다만 전세대출 이자는 유주택자 등 일부 조건에서 DSR에 반영될 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let dsrLimit = 0.40;
+    let stressAdd = 1.5;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function fmtEok(n) {
+      const man = Math.round(n / 10000);
+      if (man >= 10000) {
+        const eok = Math.floor(man / 10000);
+        const rem = man % 10000;
+        return rem > 0 ? `${eok}억 ${rem.toLocaleString('ko-KR')}만 원` : `${eok}억 원`;
+      }
+      return man.toLocaleString('ko-KR') + '만 원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setDsr(val) {
+      dsrLimit = val;
+      document.querySelectorAll('#dsrTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.dsr) === val);
+      });
+      calculate();
+    }
+
+    function setStress(val) {
+      stressAdd = val;
+      document.querySelectorAll('#stressTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.stress) === val);
+      });
+      calculate();
+    }
+
+    function calcMaxPrincipal(monthlyPay, annualRate, years) {
+      if (monthlyPay <= 0 || years <= 0) return 0;
+      const n = years * 12;
+      const r = (annualRate / 100) / 12;
+      if (r === 0) return monthlyPay * n;
+      return monthlyPay * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+    }
+
+    function calcMonthlyPay(principal, annualRate, years) {
+      if (principal <= 0 || years <= 0) return 0;
+      const n = years * 12;
+      const r = (annualRate / 100) / 12;
+      if (r === 0) return principal / n;
+      return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    }
+
+    function calculate() {
+      const income = (parseFloat(document.getElementById('income').value) || 0) * 10000;
+      const baseRate = Math.max(0, parseFloat(document.getElementById('rate').value) || 0);
+      const years = Math.min(50, Math.max(1, parseInt(document.getElementById('years').value, 10) || 30));
+      const existingAnnual = (parseFloat(document.getElementById('existingAnnual').value) || 0) * 10000;
+
+      const maxAnnualService = income * dsrLimit;
+      const availAnnual = Math.max(0, maxAnnualService - existingAnnual);
+      const availMonthly = availAnnual / 12;
+
+      const appliedRate = baseRate + stressAdd;
+      const maxLoan = calcMaxPrincipal(availMonthly, appliedRate, years);
+      const baseLoan = calcMaxPrincipal(availMonthly, baseRate, years);
+      const diffLoan = Math.max(0, baseLoan - maxLoan);
+
+      // 실제 납부할 월 원리금 (스트레스 금리가 아닌 실제 대출 금리 기준)
+      const actualMonthlyPay = calcMonthlyPay(maxLoan, baseRate, years);
+
+      const hero = document.getElementById('resultHero');
+      const tipBox = document.getElementById('tipBox');
+
+      if (availAnnual <= 0) {
+        hero.className = 'result-hero warn';
+        document.getElementById('maxLoan').textContent = '추가 대출 불가 (0원)';
+        document.getElementById('heroSub').textContent = '기존 대출 원리금이 이미 DSR 한도를 초과했습니다';
+        tipBox.className = 'tip-box warn';
+        tipBox.innerHTML = '<strong>한도 초과 안내:</strong> 기존 신용대출·할부금을 일부 상환하거나, 부부 합산 소득으로 신청해야 신규 대출 한도가 열립니다.';
+      } else {
+        hero.className = 'result-hero';
+        document.getElementById('maxLoan').textContent = fmtEok(maxLoan);
+        document.getElementById('heroSub').textContent =
+          `심사 금리 ${appliedRate.toFixed(2)}% 적용 · 실제 예상 월 납입금 ${fmt(actualMonthlyPay)}`;
+        tipBox.className = 'tip-box';
+        tipBox.innerHTML = stressAdd > 0
+          ? `<strong>스트레스 DSR 영향:</strong> 가산금리(+${stressAdd.toFixed(2)}%p) 때문에 기본 한도보다 약 <strong>${fmtEok(diffLoan)}</strong> 줄어들었습니다. 만기를 늘리거나 혼합·주기형을 선택하면 한도를 키울 수 있습니다.`
+          : `<strong>참고:</strong> 스트레스 DSR이 미적용된 기본 한도입니다. 실제 은행 주담대 심사에서는 변동형 기준 약 +1.50%p의 가산금리가 반영됩니다.`;
+      }
+
+      document.getElementById('baseLoanBox').textContent = fmtEok(baseLoan);
+      document.getElementById('diffLoanBox').textContent = diffLoan > 0 ? `- ${fmtEok(diffLoan)}` : '0원';
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>연간 총 DSR 한도 (${(dsrLimit * 100).toFixed(0)}%)</td><td>${fmt(maxAnnualService)}</td></tr>
+        <tr><td>기존 대출 연간 원리금</td><td style="color:var(--red)">- ${fmt(existingAnnual)}</td></tr>
+        <tr><td>신규 대출 가능 연간 원리금</td><td>${fmt(availAnnual)}</td></tr>
+        <tr><td>심사 적용 금리 (기본 ${baseRate.toFixed(2)}% + 가산 ${stressAdd.toFixed(2)}%)</td><td>${appliedRate.toFixed(2)}%</td></tr>
+        <tr><td>실제 예상 월 원리금 (금리 ${baseRate.toFixed(2)}% 기준)</td><td>${fmt(actualMonthlyPay)}</td></tr>
+        <tr class="total"><td>최종 예상 최대 대출 한도</td><td style="color:var(--primary)">${fmtEok(maxLoan)}</td></tr>
+      `;
+    }
+
+    ['income', 'rate', 'years', 'existingAnnual'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
