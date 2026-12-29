@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
-  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
-  <title>전월세 전환율 & 계약갱신 5% 상한 계산기 (보증금·월세 조정)</title>
-  <meta name="description" content="전세를 반전세·월세로 전환할 때 적정 월세와 보증금을 계산하고, 계약갱신청구권 사용 시 5% 임대료 인상 상한선 초과 여부를 10초 만에 확인해 보세요." />
+  <title>전세 vs 월세 주거비 비교 계산기 | 생활 금융 계산기</title>
+  <meta name="description" content="전세 보증금·전세대출 이자·기회비용과 월세 보증금·월세 지출을 비교해 어느 쪽이 더 유리한지 한눈에 계산합니다." />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -15,11 +13,8 @@
       --sub: #6b7684;
       --primary: #3182f6;
       --primary-bg: #e8f3ff;
-      --green: #03b26c;
-      --green-bg: #e8faf0;
-      --red: #f04452;
-      --red-bg: #fee2e2;
       --border: #e5e8eb;
+      --ok: #03b26c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,276 +22,203 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 16px 60px;
+      padding: 24px 16px 60px;
     }
-    .container { max-width: 640px; margin: 0 auto; }
+    .container { max-width: 680px; margin: 0 auto; }
     .top-nav { margin-bottom: 14px; }
     .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
     .top-nav a:hover { color: var(--primary); }
-    header { text-align: center; margin-bottom: 24px; }
-    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+
+    header { margin-bottom: 20px; }
+    header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
     header p { font-size: 14px; color: var(--sub); }
 
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px 20px; margin-bottom: 16px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-      border: 1px solid var(--border);
     }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .sec-lbl {
+      font-size: 14px; font-weight: 800; color: var(--primary);
+      margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-    .mode-btn {
-      padding: 13px 8px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 14px; font-weight: 700; color: var(--sub); cursor: pointer;
-      transition: all 0.15s;
-    }
-    .mode-btn.active {
-      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
-    }
-
-    .input-group { margin-bottom: 18px; }
-    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
-    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #333d4b; }
     .input-wrap {
       display: flex; align-items: center; border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+      border-radius: 10px; padding: 0 12px; background: #fff;
     }
     .input-wrap:focus-within { border-color: var(--primary); }
     .input-wrap input {
-      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
-      padding: 12px 0; color: var(--text); text-align: right;
+      width: 100%; border: none; outline: none; font-size: 15px; padding: 11px 0;
+      color: var(--text); background: transparent;
     }
-    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+    .unit { font-size: 13px; color: var(--sub); white-space: nowrap; margin-left: 8px; }
 
-    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .preset-btn {
-      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 4px;
     }
-    .preset-btn:hover { background: #e5e8eb; }
+    .btn:hover { background: #1b64da; }
 
-    .result-hero {
-      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    .result-box { display: none; }
+    .highlight {
+      background: var(--primary-bg); border-radius: 12px; padding: 18px;
+      text-align: center; margin-bottom: 16px;
     }
-    .result-hero.pass { background: var(--green-bg); }
-    .result-hero.fail { background: var(--red-bg); }
-    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
-    .result-hero .value { font-size: 30px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
-    .result-hero.pass .value { color: #027a48; font-size: 26px; }
-    .result-hero.fail .value { color: #b91c1c; font-size: 26px; }
-    .result-hero .sub-val { font-size: 13px; color: #4e5968; }
+    .highlight .lbl { font-size: 13px; color: #1b64da; font-weight: 700; margin-bottom: 4px; }
+    .highlight .val { font-size: 24px; font-weight: 800; color: var(--text); }
+    .highlight .sub-val { font-size: 13px; color: var(--ok); font-weight: 700; margin-top: 6px; }
 
-    .tip-box {
-      font-size: 13px; padding: 12px 14px; border-radius: 10px;
-      font-weight: 500; line-height: 1.5; background: var(--primary-bg); color: #1b64da;
+    .rows { border-top: 1px solid var(--border); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 2px; border-bottom: 1px solid var(--border); font-size: 14px;
     }
+    .row .k { color: var(--sub); }
+    .row .v { font-weight: 700; color: var(--text); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
-    tr.total td { background: #f8fbff; font-weight: 700; }
-
-    .ad-slot {
-      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
-      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    .note { font-size: 12px; color: var(--sub); margin-top: 14px; line-height: 1.6; }
+    footer {
+      text-align: center; margin-top: 32px; font-size: 12px; color: #8b95a1;
     }
-
-    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
-    .faq p { font-size: 13px; color: var(--sub); }
-    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+    footer a { color: #6b7684; text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-nav">
-      <a href="/">← 전체 금융 계산기 목록으로</a>
-    </div>
-
+    <div class="top-nav"><a href="/">← 전체 금융 계산기 목록으로</a></div>
     <header>
-      <h1>전월세 전환율 & 5% 상한 계산기</h1>
-      <p>보증금↔월세 조정 금액과 계약갱신청구권 5% 상한선을 바로 확인하세요</p>
+      <h1>전세 vs 월세 주거비 비교 계산기</h1>
+      <p>전세대출 이자와 자기자금 기회비용을 포함해 전세와 월세 중 유리한 조건을 비교합니다.</p>
     </header>
 
-    <div class="mode-tabs">
-      <button class="mode-btn active" id="btnConvert" onclick="switchMode('convert')">전월세 전환 계산</button>
-      <button class="mode-btn" id="btnRenew" onclick="switchMode('renew')">계약갱신 5% 상한 체크</button>
+    <div class="card">
+      <div class="sec-lbl">1. 전세 조건</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="jeonseDeposit">전세 보증금</label>
+          <div class="input-wrap">
+            <input type="number" id="jeonseDeposit" value="30000" min="0" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="jeonseLoan">전세대출 금액</label>
+          <div class="input-wrap">
+            <input type="number" id="jeonseLoan" value="20000" min="0" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loanRate">전세대출 연 금리</label>
+          <div class="input-wrap">
+            <input type="number" id="loanRate" value="3.8" step="0.1" min="0" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="oppRate">자기자금 예금·투자 수익률 (기회비용)</label>
+          <div class="input-wrap">
+            <input type="number" id="oppRate" value="3.0" step="0.1" min="0" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-lbl" style="margin-top: 8px;">2. 월세 조건</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="wolseDeposit">월세 보증금</label>
+          <div class="input-wrap">
+            <input type="number" id="wolseDeposit" value="3000" min="0" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="wolseRent">월세 (관리비 제외)</label>
+          <div class="input-wrap">
+            <input type="number" id="wolseRent" value="100" min="0" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calc()">전세 vs 월세 비교하기</button>
     </div>
 
-    <!-- 모드 1: 전월세 전환 계산 -->
-    <div id="modeConvert">
-      <div class="card">
-        <div class="input-group">
-          <label for="convAmount">전환할 보증금 (보증금 증액·감액분)</label>
-          <span class="hint">예: 전세 5억을 보증금 3억으로 줄인다면 전환 보증금은 2억 원입니다.</span>
-          <div class="input-wrap">
-            <input type="number" id="convAmount" value="10000" min="0" step="1000" />
-            <span>만 원</span>
-          </div>
-          <div class="presets">
-            <button class="preset-btn" onclick="setVal('convAmount', 3000)">3천만</button>
-            <button class="preset-btn" onclick="setVal('convAmount', 5000)">5천만</button>
-            <button class="preset-btn" onclick="setVal('convAmount', 10000)">1억</button>
-            <button class="preset-btn" onclick="setVal('convAmount', 20000)">2억</button>
-          </div>
-        </div>
-
-        <div class="input-group" style="margin-bottom:0;">
-          <label for="convRate">적용 전월세 전환율 (연 %)</label>
-          <span class="hint">법정 상한 전환율은 '한국은행 기준금리 + 2%'입니다.</span>
-          <div class="input-wrap">
-            <input type="number" id="convRate" value="5.0" min="0.1" max="20" step="0.1" />
-            <span>%</span>
-          </div>
-          <div class="presets">
-            <button class="preset-btn" onclick="setVal('convRate', 4.5)">4.5%</button>
-            <button class="preset-btn" onclick="setVal('convRate', 4.8)">4.8%</button>
-            <button class="preset-btn" onclick="setVal('convRate', 5.0)">5.0%</button>
-            <button class="preset-btn" onclick="setVal('convRate', 5.5)">5.5%</button>
-          </div>
-        </div>
+    <div class="card result-box" id="resultBox">
+      <div class="highlight">
+        <div class="lbl">월 실질 주거비 비교 결과</div>
+        <div class="val" id="winnerText">-</div>
+        <div class="sub-val" id="diffText">-</div>
       </div>
 
-      <div class="card">
-        <div class="result-hero">
-          <div class="label">환산 적정 월세</div>
-          <div class="value" id="convMonthly">0원</div>
-          <div class="sub-val" id="convAnnual">연간 월세 합계 0원</div>
-        </div>
-        <div class="tip-box" id="convTip"></div>
-      </div>
-    </div>
-
-    <!-- 모드 2: 계약갱신 5% 상한 체크 -->
-    <div id="modeRenew" style="display:none;">
-      <div class="card">
-        <div class="input-group">
-          <label for="oldDeposit">기존 보증금</label>
-          <div class="input-wrap">
-            <input type="number" id="oldDeposit" value="50000" min="0" step="1000" />
-            <span>만 원</span>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="oldRent">기존 월세 (전세면 0원)</label>
-          <div class="input-wrap">
-            <input type="number" id="oldRent" value="0" min="0" step="5" />
-            <span>만 원</span>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="newDeposit">갱신 후 희망 보증금</label>
-          <div class="input-wrap">
-            <input type="number" id="newDeposit" value="50000" min="0" step="1000" />
-            <span>만 원</span>
-          </div>
-        </div>
-
-        <div class="input-group" style="margin-bottom:0;">
-          <label for="renewRate">법정 전월세 전환율 (연 %)</label>
-          <div class="input-wrap">
-            <input type="number" id="renewRate" value="5.0" min="0.1" max="20" step="0.1" />
-            <span>%</span>
-          </div>
-        </div>
+      <div class="rows">
+        <div class="row"><span class="k">전세 월 실질 비용 (대출이자 + 자기자금 기회비용)</span><span class="v" id="jeonseMonthly">-</span></div>
+        <div class="row"><span class="k">└ 전세대출 월 이자</span><span class="v" id="jeonseLoanInt">-</span></div>
+        <div class="row"><span class="k">월세 월 실질 비용 (월세 + 보증금 기회비용)</span><span class="v" id="wolseMonthly">-</span></div>
+        <div class="row"><span class="k">2년 거주 시 총 비용 차이</span><span class="v" id="twoYearDiff">-</span></div>
       </div>
 
-      <div class="card">
-        <div class="result-hero pass">
-          <div class="label">계약갱신(5% 상한) 시 최대 가능 월세</div>
-          <div class="value" id="maxNewRent">0원</div>
-          <div class="sub-val" id="renewSub">기존 환산 보증금 대비 5% 이내 상한 기준</div>
-        </div>
-        <table>
-          <tbody id="renewDetail"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
-
-    <div class="card faq">
-      <div class="card-title">자주 묻는 핵심 기준</div>
-      <h3>1. 법정 전월세 전환율이란?</h3>
-      <p>주택임대차보호법상 보증금의 전부 또는 일부를 월세로 전환할 때 적용할 수 있는 상한 비율로, <strong>'한국은행 기준금리 + 2%'</strong>(또는 10% 중 낮은 값)를 초과할 수 없습니다.</p>
-      <h3>2. 계약갱신청구권 5% 상한은 어떻게 계산하나요?</h3>
-      <p>기존 보증금과 월세를 전환율로 환산해 합친 금액의 최대 5%까지만 인상할 수 있습니다. 예를 들어 전세 5억 원을 그대로 유지하면서 5% 인상분을 월세로 돌리면, 인상분 2,500만 원에 법정 전환율을 곱해 월세를 산출합니다.</p>
       <p class="note">
-        * 신규 계약(새 세입자)은 법정 전환율 및 5% 상한이 강제되지 않으며, 기존 계약의 갱신·전환 시에만 법정 상한이 적용됩니다.
+        * 자기자금 기회비용: 보증금으로 묶인 내 돈을 예금·채권 등에 굴렸을 때 얻을 수 있는 예상 이자 수익입니다.<br />
+        * 월세 세액공제 대상자(총급여 8,000만 원 이하 무주택 세대주)라면 실제 월세 부담은 연말정산 환급분만큼 더 줄어듭니다.
       </p>
     </div>
+
+    <footer>
+      본 계산기는 모의 계산 참고용입니다. · <a href="/privacy.html">개인정보처리방침</a>
+    </footer>
   </div>
 
   <script>
-    function fmt(n) {
-      return Math.round(n).toLocaleString('ko-KR') + '원';
+    function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+
+    function calc() {
+      const jDep = (parseFloat(document.getElementById('jeonseDeposit').value) || 0) * 10000;
+      const jLoan = (parseFloat(document.getElementById('jeonseLoan').value) || 0) * 10000;
+      const loanRate = (parseFloat(document.getElementById('loanRate').value) || 0) / 100;
+      const oppRate = (parseFloat(document.getElementById('oppRate').value) || 0) / 100;
+      const wDep = (parseFloat(document.getElementById('wolseDeposit').value) || 0) * 10000;
+      const wRent = (parseFloat(document.getElementById('wolseRent').value) || 0) * 10000;
+
+      const jSelf = Math.max(0, jDep - jLoan);
+      const jLoanMonthlyInt = (jLoan * loanRate) / 12;
+      const jOppMonthly = (jSelf * oppRate) / 12;
+      const jTotalMonthly = jLoanMonthlyInt + jOppMonthly;
+
+      const wOppMonthly = (wDep * oppRate) / 12;
+      const wTotalMonthly = wRent + wOppMonthly;
+
+      const diff = Math.abs(jTotalMonthly - wTotalMonthly);
+      const twoYear = diff * 24;
+
+      if (jTotalMonthly < wTotalMonthly) {
+        document.getElementById('winnerText').textContent = '전세가 더 유리합니다';
+        document.getElementById('diffText').textContent = `월 약 ${fmt(diff)} 절약`;
+      } else if (wTotalMonthly < jTotalMonthly) {
+        document.getElementById('winnerText').textContent = '월세가 더 유리합니다';
+        document.getElementById('diffText').textContent = `월 약 ${fmt(diff)} 절약`;
+      } else {
+        document.getElementById('winnerText').textContent = '전세와 월세 비용이 동일합니다';
+        document.getElementById('diffText').textContent = '차이 0원';
+      }
+
+      document.getElementById('jeonseMonthly').textContent = fmt(jTotalMonthly);
+      document.getElementById('jeonseLoanInt').textContent = fmt(jLoanMonthlyInt);
+      document.getElementById('wolseMonthly').textContent = fmt(wTotalMonthly);
+      document.getElementById('twoYearDiff').textContent = fmt(twoYear);
+      document.getElementById('resultBox').style.display = 'block';
     }
 
-    function setVal(id, val) {
-      document.getElementById(id).value = val;
-      calcConvert();
-    }
-
-    function switchMode(mode) {
-      document.getElementById('modeConvert').style.display = mode === 'convert' ? 'block' : 'none';
-      document.getElementById('modeRenew').style.display = mode === 'renew' ? 'block' : 'none';
-      document.getElementById('btnConvert').classList.toggle('active', mode === 'convert');
-      document.getElementById('btnRenew').classList.toggle('active', mode === 'renew');
-      if (mode === 'convert') calcConvert();
-      else calcRenew();
-    }
-
-    function calcConvert() {
-      const amount = (parseFloat(document.getElementById('convAmount').value) || 0) * 10000;
-      const rate = parseFloat(document.getElementById('convRate').value) || 0;
-
-      const annual = amount * (rate / 100);
-      const monthly = annual / 12;
-
-      document.getElementById('convMonthly').textContent = fmt(monthly);
-      document.getElementById('convAnnual').textContent = `연간 월세 합계 ${fmt(annual)} (전환율 ${rate.toFixed(1)}%)`;
-      document.getElementById('convTip').innerHTML =
-        `보증금 <strong>1,000만 원</strong>을 조정할 때마다 월세는 약 <strong>${fmt((10000000 * (rate / 100)) / 12)}</strong>씩 변동됩니다.`;
-    }
-
-    function calcRenew() {
-      const oldDep = (parseFloat(document.getElementById('oldDeposit').value) || 0) * 10000;
-      const oldRent = (parseFloat(document.getElementById('oldRent').value) || 0) * 10000;
-      const newDep = (parseFloat(document.getElementById('newDeposit').value) || 0) * 10000;
-      const rate = (parseFloat(document.getElementById('renewRate').value) || 5.0) / 100;
-
-      // 기존 환산 보증금 = 기존 보증금 + (기존 월세 * 12 / 전환율)
-      const oldTotalEquiv = oldDep + (oldRent * 12) / rate;
-      const maxTotalEquiv = oldTotalEquiv * 1.05;
-
-      // 갱신 후 희망 보증금 기준 최대 가능 월세
-      const remainDepEquiv = maxTotalEquiv - newDep;
-      const maxNewRent = Math.max(0, (remainDepEquiv * rate) / 12);
-
-      document.getElementById('maxNewRent').textContent = fmt(maxNewRent);
-      document.getElementById('renewSub').textContent =
-        `보증금 ${fmt(newDep)} 기준 · 5% 상한 적용 최대 월세`;
-
-      document.getElementById('renewDetail').innerHTML = `
-        <tr><td>기존 환산 보증금 (전세 환산)</td><td>${fmt(oldTotalEquiv)}</td></tr>
-        <tr><td>5% 상한 적용 최대 환산 보증금</td><td>${fmt(maxTotalEquiv)}</td></tr>
-        <tr><td>갱신 후 희망 보증금</td><td>${fmt(newDep)}</td></tr>
-        <tr class="total"><td>최대 가능 월세 (5% 상한)</td><td style="color:var(--primary)">${fmt(maxNewRent)}</td></tr>
-      `;
-    }
-
-    ['convAmount', 'convRate'].forEach(id => {
-      document.getElementById(id).addEventListener('input', calcConvert);
-    });
-    ['oldDeposit', 'oldRent', 'newDeposit', 'renewRate'].forEach(id => {
-      document.getElementById(id).addEventListener('input', calcRenew);
-    });
-    calcConvert();
-    calcRenew();
+    calc();
   </script>
 </body>
 </html>
