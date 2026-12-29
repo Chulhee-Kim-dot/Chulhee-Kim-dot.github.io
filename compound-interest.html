@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>복리 수익률 & 목돈 굴리기(1억 모으기) 시뮬레이터</title>
+  <meta name="description" content="초기 투자금, 매월 적립액, 연평균 수익률과 투자 기간을 입력해 복리 효과로 불어나는 최종 자산과 1억 모으기 달성 기간을 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 10px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    th { color: var(--sub); font-size: 12px; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>복리 수익률 & 1억 모으기 시뮬레이터</h1>
+      <p>시드머니와 월 적립액이 복리로 얼마나 불어나는지 연도별로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="seed">초기 투자금 (시드머니)</label>
+        <div class="input-wrap">
+          <input type="number" id="seed" value="1000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('seed', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('seed', 1000)">1,000만</button>
+          <button class="preset-btn" onclick="setVal('seed', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('seed', 5000)">5,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="monthly">매월 추가 적립액</label>
+        <div class="input-wrap">
+          <input type="number" id="monthly" value="100" min="0" step="10" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('monthly', 50)">월 50만</button>
+          <button class="preset-btn" onclick="setVal('monthly', 100)">월 100만</button>
+          <button class="preset-btn" onclick="setVal('monthly', 200)">월 200만</button>
+          <button class="preset-btn" onclick="setVal('monthly', 300)">월 300만</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="rate">연평균 기대 수익률</label>
+          <div class="input-wrap">
+            <input type="number" id="rate" value="7.0" min="0" max="50" step="0.5" />
+            <span>%</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('rate', 4)">4%</button>
+            <button class="preset-btn" onclick="setVal('rate', 7)">7%</button>
+            <button class="preset-btn" onclick="setVal('rate', 10)">10%</button>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="years">투자 기간</label>
+          <div class="input-wrap">
+            <input type="number" id="years" value="10" min="1" max="40" step="1" />
+            <span>년</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('years', 5)">5년</button>
+            <button class="preset-btn" onclick="setVal('years', 10)">10년</button>
+            <button class="preset-btn" onclick="setVal('years', 20)">20년</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label" id="heroLabel">10년 후 예상 최종 자산 (월복리)</div>
+        <div class="value" id="finalAsset">0원</div>
+        <div class="sub-val" id="heroSub">원금 대비 총 수익률 +0%</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">총 납입 원금</div>
+          <div class="s-val" id="principalBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">누적 복리 수익</div>
+          <div class="s-val green" id="gainBox">+ 0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">연도별 자산 성장 시뮬레이션</div>
+      <table>
+        <thead>
+          <tr>
+            <th>경과</th>
+            <th>누적 원금</th>
+            <th>누적 수익</th>
+            <th>총 자산</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 매월 말 적립·월복리 재투자 기준(세전)으로 계산되었습니다.<br />
+        * 실제 투자 시에는 배당소득세·양도소득세 및 운용보수에 따라 최종 수령액이 달라질 수 있으므로 ISA·연금저축 등 절세 계좌를 함께 활용하면 복리 효과가 커집니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 원금이 2배가 되는 '72의 법칙'이란 무엇인가요?</h3>
+      <p><strong>72 ÷ 연평균 수익률(%)</strong>을 계산하면 내 돈이 복리로 2배가 되는 데 걸리는 기간을 쉽게 알 수 있습니다. 예를 들어 연 7.2% 수익률이면 약 10년, 연 10%면 약 7.2년 만에 원금이 2배가 됩니다.</p>
+      <h3>2. 왜 1억 모으기가 가장 어렵다고 하나요?</h3>
+      <p>초반에는 원금이 작아 이자가 미미하지만, 1억 원이 쌓인 뒤에는 연 7%만 굴려도 매년 700만 원 이상의 수익이 자동으로 붙어 자산 증가 속도가 눈에 띄게 빨라집니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function fmtMan(n) {
+      const man = Math.round(n / 10000);
+      if (man >= 10000) {
+        const eok = Math.floor(man / 10000);
+        const rem = man % 10000;
+        return rem > 0 ? `${eok}억 ${rem.toLocaleString('ko-KR')}만` : `${eok}억`;
+      }
+      return man.toLocaleString('ko-KR') + '만';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const seed = (parseFloat(document.getElementById('seed').value) || 0) * 10000;
+      const monthly = (parseFloat(document.getElementById('monthly').value) || 0) * 10000;
+      const rate = Math.max(0, parseFloat(document.getElementById('rate').value) || 0) / 100;
+      const years = Math.min(40, Math.max(1, parseInt(document.getElementById('years').value, 10) || 10));
+
+      const mr = rate / 12;
+      let balance = seed;
+      let principal = seed;
+      let reach100mMonth = seed >= 100000000 ? 0 : -1;
+
+      const rows = [];
+      for (let m = 1; m <= years * 12; m++) {
+        balance = balance * (1 + mr) + monthly;
+        principal += monthly;
+        if (reach100mMonth === -1 && balance >= 100000000) {
+          reach100mMonth = m;
+        }
+        if (m % 12 === 0) {
+          const y = m / 12;
+          if (years <= 10 || y === 1 || y === 3 || y % 5 === 0 || y === years) {
+            rows.push({
+              y,
+              principal,
+              gain: balance - principal,
+              balance
+            });
+          }
+        }
+      }
+
+      // 1억 미달 시 추가 시뮬레이션(최대 50년)으로 예상 달성 시점 계산
+      if (reach100mMonth === -1 && (monthly > 0 || (seed > 0 && rate > 0))) {
+        let tmpBal = balance;
+        for (let m = years * 12 + 1; m <= 600; m++) {
+          tmpBal = tmpBal * (1 + mr) + monthly;
+          if (tmpBal >= 100000000) {
+            reach100mMonth = m;
+            break;
+          }
+        }
+      }
+
+      const totalGain = balance - principal;
+      const roi = principal > 0 ? ((totalGain / principal) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('heroLabel').textContent = `${years}년 후 예상 최종 자산 (월복리)`;
+      document.getElementById('finalAsset').textContent = fmt(balance);
+      document.getElementById('heroSub').textContent = `원금 대비 총 수익률 +${roi}%`;
+      document.getElementById('principalBox').textContent = fmt(principal);
+      document.getElementById('gainBox').textContent = `+ ${fmt(totalGain)}`;
+
+      const tipBox = document.getElementById('tipBox');
+      if (reach100mMonth === 0) {
+        tipBox.innerHTML = '<strong>이미 1억 원 이상 보유 중!</strong> 72의 법칙 기준, 현재 수익률로 원금이 2배가 되는 기간은 약 <strong>' + (rate > 0 ? (72 / (rate * 100)).toFixed(1) + '년' : '계산 불가') + '</strong>입니다.';
+      } else if (reach100mMonth > 0) {
+        const ry = Math.floor(reach100mMonth / 12);
+        const rm = reach100mMonth % 12;
+        const timeStr = ry > 0 ? (rm > 0 ? `${ry}년 ${rm}개월` : `${ry}년`) : `${rm}개월`;
+        tipBox.innerHTML = `<strong>1억 모으기 달성 시점:</strong> 현재 조건대로 유지하면 약 <strong>${timeStr}</strong> 만에 1억 원에 도달합니다.`;
+      } else {
+        tipBox.innerHTML = '월 적립액이나 수익률을 입력하면 1억 원 달성 예상 시점을 자동으로 계산해 드립니다.';
+      }
+
+      document.getElementById('detailBody').innerHTML = rows.map((r, idx) => `
+        <tr class="${idx === rows.length - 1 ? 'total' : ''}">
+          <td>${r.y}년차</td>
+          <td>${fmtMan(r.principal)}</td>
+          <td style="color:var(--green)">+${fmtMan(r.gain)}</td>
+          <td style="color:var(--primary)">${fmtMan(r.balance)}</td>
+        </tr>
+      `).join('');
+    }
+
+    ['seed', 'monthly', 'rate', 'years'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
