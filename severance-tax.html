@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>퇴직금 & 퇴직소득세 실수령액 계산기 (근속연수공제·IRP 절세)</title>
+  <meta name="description" content="최근 3개월 월평균 급여, 연간 상여금, 근속기간을 입력해 예상 퇴직금과 개정 근속연수공제가 반영된 퇴직소득세, 지방소득세, 최종 세후 실수령액을 10초 만에 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.red { color: var(--red); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>퇴직금 & 퇴직소득세 계산기</h1>
+      <p>근속기간과 월급으로 예상 퇴직금과 세후 실수령액, IRP 절세 효과를 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="monthlyPay">퇴직 전 3개월 월평균 급여 (세전)</label>
+        <div class="input-wrap">
+          <input type="number" id="monthlyPay" value="400" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('monthlyPay', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('monthlyPay', 400)">400만</button>
+          <button class="preset-btn" onclick="setVal('monthlyPay', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('monthlyPay', 700)">700만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="annualBonus">연간 상여금 + 미사용 연차수당 (선택)</label>
+        <span class="hint">퇴직 전 1년간 받은 정기 상여금과 연차수당의 1/12이 월평균 임금에 가산됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="annualBonus" value="600" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="workYears">총 근속연수 (년)</label>
+          <div class="input-wrap">
+            <input type="number" id="workYears" value="10" min="1" max="45" step="1" />
+            <span>년</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('workYears', 3)">3년</button>
+            <button class="preset-btn" onclick="setVal('workYears', 5)">5년</button>
+            <button class="preset-btn" onclick="setVal('workYears', 10)">10년</button>
+            <button class="preset-btn" onclick="setVal('workYears', 20)">20년</button>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="workMonths">추가 근속개월 (0~11)</label>
+          <div class="input-wrap">
+            <input type="number" id="workMonths" value="0" min="0" max="11" step="1" />
+            <span>개월</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 세후 퇴직금 실수령액 (일시금 기준)</div>
+        <div class="value" id="netSeverance">0원</div>
+        <div class="sub-val" id="heroSub">세전 퇴직금 0원 · 실효세율 0%</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">세전 예상 퇴직금</div>
+          <div class="s-val" id="grossBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">퇴직소득세 + 지방소득세</div>
+          <div class="s-val red" id="taxBox">- 0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">퇴직소득세 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 퇴직금은 계속근로기간 1년 이상 근무 시 발생하며, 근속연수공제 계산 시 1년 미만 기간은 <strong>1년으로 올림</strong>하여 유리하게 적용합니다.<br />
+        * 실제 퇴직금은 퇴직 직전 3개월의 정확한 일수(89~92일)와 통상임금 비교 규정에 따라 소폭 차이가 날 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 퇴직금은 왜 반드시 IRP 계좌로 받아야 하나요?</h3>
+      <p>만 55세 미만 퇴직자(퇴직금 300만 원 초과)는 법적으로 <strong>개인형 퇴직연금(IRP)</strong> 계좌로 이전해야 합니다. IRP로 받으면 퇴직소득세를 당장 떼지 않고 전액 운용할 수 있으며, 만 55세 이후 연금으로 수령하면 퇴직소득세의 <strong>30%(11년차 이후 40%)</strong>를 감면받습니다.</p>
+      <h3>2. 퇴직금이 많을수록 세율이 무조건 높아지나요?</h3>
+      <p>퇴직소득세는 근속연수가 길수록 공제액이 커지고 연분연승(12개월 환산) 방식을 적용하므로, 일반 근로소득세보다 실효세율이 훨씬 낮습니다. 예를 들어 10년 근속에 퇴직금 5,000만 원이면 실효세율은 약 <strong>2~3%대</strong>에 불과합니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calcServiceDed(years) {
+      if (years <= 5) return years * 1000000;
+      if (years <= 10) return 5000000 + (years - 5) * 2000000;
+      if (years <= 20) return 15000000 + (years - 10) * 2500000;
+      return 40000000 + (years - 20) * 3000000;
+    }
+
+    function calcConvertedDed(convPay) {
+      if (convPay <= 8000000) return convPay;
+      if (convPay <= 70000000) return 8000000 + (convPay - 8000000) * 0.60;
+      if (convPay <= 100000000) return 45200000 + (convPay - 70000000) * 0.55;
+      if (convPay <= 300000000) return 61700000 + (convPay - 100000000) * 0.45;
+      return 151700000 + (convPay - 300000000) * 0.35;
+    }
+
+    function calcProgressiveTax(taxBase) {
+      if (taxBase <= 0) return 0;
+      if (taxBase <= 14000000) return taxBase * 0.06;
+      if (taxBase <= 50000000) return taxBase * 0.15 - 1260000;
+      if (taxBase <= 88000000) return taxBase * 0.24 - 5760000;
+      if (taxBase <= 150000000) return taxBase * 0.35 - 15440000;
+      if (taxBase <= 300000000) return taxBase * 0.38 - 19940000;
+      if (taxBase <= 500000000) return taxBase * 0.40 - 25940000;
+      if (taxBase <= 1000000000) return taxBase * 0.42 - 35940000;
+      return taxBase * 0.45 - 65940000;
+    }
+
+    function calculate() {
+      const monthlyPay = (parseFloat(document.getElementById('monthlyPay').value) || 0) * 10000;
+      const annualBonus = (parseFloat(document.getElementById('annualBonus').value) || 0) * 10000;
+      const y = Math.max(1, parseInt(document.getElementById('workYears').value, 10) || 1);
+      const m = Math.min(11, Math.max(0, parseInt(document.getElementById('workMonths').value, 10) || 0));
+
+      const totalMonths = y * 12 + m;
+      const taxYears = Math.ceil(totalMonths / 12); // 세법상 근속연수 (1년 미만 올림)
+
+      const avgMonthly = monthlyPay + (annualBonus / 12);
+      const grossSeverance = avgMonthly * (totalMonths / 12);
+
+      const serviceDed = calcServiceDed(taxYears);
+      const afterService = Math.max(0, grossSeverance - serviceDed);
+      const convertedPay = (afterService * 12) / taxYears;
+      const convertedDed = calcConvertedDed(convertedPay);
+      const taxBase = Math.max(0, convertedPay - convertedDed);
+
+      const convertedTax = calcProgressiveTax(taxBase);
+      const incomeTax = Math.floor(((convertedTax * taxYears) / 12) / 10) * 10;
+      const localTax = Math.floor((incomeTax * 0.1) / 10) * 10;
+      const totalTax = incomeTax + localTax;
+      const netSeverance = Math.max(0, grossSeverance - totalTax);
+
+      const effRate = grossSeverance > 0 ? ((totalTax / grossSeverance) * 100).toFixed(2) : '0.00';
+      const irpSaved = totalTax * 0.30;
+
+      document.getElementById('netSeverance').textContent = fmt(netSeverance);
+      document.getElementById('heroSub').textContent = `세전 퇴직금 ${fmt(grossSeverance)} · 실효세율 ${effRate}%`;
+      document.getElementById('grossBox').textContent = fmt(grossSeverance);
+      document.getElementById('taxBox').textContent = `- ${fmt(totalTax)}`;
+
+      const tipBox = document.getElementById('tipBox');
+      if (totalTax > 0) {
+        tipBox.innerHTML = `<strong>IRP 연금 수령 절세 팁:</strong> 퇴직금을 IRP로 받아 만 55세 이후 연금으로 수령하면 퇴직소득세의 30%인 약 <strong>${fmt(irpSaved)}</strong>(11년차 이후 40%)을 아낄 수 있습니다.`;
+      } else {
+        tipBox.innerHTML = '<strong>비과세 구간!</strong> 근속연수공제와 환산급여공제 한도 내에 있어 납부할 퇴직소득세가 0원입니다.';
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>월평균 산정 임금 (급여 + 상여 1/12)</td><td>${fmt(avgMonthly)}</td></tr>
+        <tr><td>세전 예상 퇴직금 (${y}년 ${m}개월)</td><td>${fmt(grossSeverance)}</td></tr>
+        <tr><td>근속연수공제 (${taxYears}년 기준)</td><td style="color:var(--green)">- ${fmt(serviceDed)}</td></tr>
+        <tr><td>환산급여 (과세표준 산정용)</td><td>${fmt(convertedPay)}</td></tr>
+        <tr><td>퇴직소득세 본세</td><td style="color:var(--red)">- ${fmt(incomeTax)}</td></tr>
+        <tr><td>지방소득세 (본세의 10%)</td><td style="color:var(--red)">- ${fmt(localTax)}</td></tr>
+        <tr class="total"><td>최종 세후 실수령액</td><td style="color:var(--primary)">${fmt(netSeverance)}</td></tr>
+      `;
+    }
+
+    ['monthlyPay', 'annualBonus', 'workYears', 'workMonths'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
