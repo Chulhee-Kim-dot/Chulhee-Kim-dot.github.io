@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>연말정산 월세 세액공제 계산기 (총급여 8,000만·한도 1,000만 원)</title>
+  <meta name="description" content="연간 총급여와 월세, 납부 개월 수를 입력해 17%·15% 공제율과 연간 1,000만 원 한도가 적용된 연말정산 월세 세액공제 예상 환급액을 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --yellow-bg: #fef3c7;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+      border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); cursor: pointer;
+      font-size: 13px; font-weight: 600; color: #333d4b;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: var(--green-bg); border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero.warn { background: var(--yellow-bg); }
+    .result-hero .label { font-size: 13px; color: #4e5968; font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: #027a48; margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero.warn .value { color: #92400e; font-size: 24px; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+    .tip-box.warn { background: var(--yellow-bg); color: #92400e; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>연말정산 월세 세액공제 계산기</h1>
+      <p>총급여 8,000만 원 이하·연 1,000만 원 한도 기준 예상 환급액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="salary">연간 총급여 (세전 연봉 - 비과세액)</label>
+        <span class="hint">5,500만 원 이하 17%, 5,500만 원 초과~8,000만 원 이하 15% 세액공제가 적용됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="salary" value="4800" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('salary', 3500)">3,500만</button>
+          <button class="preset-btn" onclick="setVal('salary', 5500)">5,500만</button>
+          <button class="preset-btn" onclick="setVal('salary', 7000)">7,000만</button>
+          <button class="preset-btn" onclick="setVal('salary', 8000)">8,000만</button>
+          <button class="preset-btn" onclick="setVal('salary', 9000)">9,000만</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label for="monthlyRent">월세 (관리비 제외)</label>
+          <div class="input-wrap">
+            <input type="number" id="monthlyRent" value="70" min="0" step="5" />
+            <span>만 원</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('monthlyRent', 50)">50만</button>
+            <button class="preset-btn" onclick="setVal('monthlyRent', 70)">70만</button>
+            <button class="preset-btn" onclick="setVal('monthlyRent', 100)">100만</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="months">연간 납부 개월 수</label>
+          <div class="input-wrap">
+            <input type="number" id="months" value="12" min="1" max="12" step="1" />
+            <span>개월</span>
+          </div>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="eligibleCheck" checked onchange="calculate()" />
+        <span>무주택 세대주 · 전용 85㎡ 이하(또는 기준시가 4억 이하) · 전입신고 완료</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="result-hero" id="resultHero">
+        <div class="label" id="heroLabel">예상 연말정산 월세 환급액 (지방소득세 포함)</div>
+        <div class="value" id="totalRefund">0원</div>
+        <div class="sub-val" id="heroSub">소득세 0원 + 지방소득세 0원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">적용 세액공제율</div>
+          <div class="s-val green" id="rateBox">17%</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">공제 인정 월세 (최대 1,000만)</div>
+          <div class="s-val" id="appliedRentBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">월세 세액공제 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 실제 환급액은 본인의 결정세액(이미 납부한 소득세) 한도 내에서 돌려받게 됩니다.<br />
+        * 총급여 8,000만 원을 초과하거나 유주택자·전입신고 미완료 등으로 세액공제 대상이 아닌 경우, 홈택스에서 <strong>월세 현금영수증(소득공제 30%)</strong>을 발급받아 카드 소득공제에 합산할 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 월세 세액공제를 신청할 때 집주인 동의가 필요한가요?</h3>
+      <p><strong>필요 없습니다.</strong> 임대차계약서 사본, 주민등록등본, 월세 계좌이체 내역서만 회사(또는 홈택스)에 제출하면 집주인 동의 없이 바로 공제받을 수 있습니다.</p>
+      <h3>2. 작년에 깜빡하고 못 받은 월세 공제도 돌려받을 수 있나요?</h3>
+      <p>네. 연말정산에서 놓친 월세 세액공제는 <strong>최대 5년 이내</strong>에 국세청 홈택스 '경정청구'를 통해 소급해서 환급받을 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const salary = (parseFloat(document.getElementById('salary').value) || 0) * 10000;
+      const monthlyRent = (parseFloat(document.getElementById('monthlyRent').value) || 0) * 10000;
+      const months = Math.min(12, Math.max(1, parseInt(document.getElementById('months').value, 10) || 12));
+      const isEligible = document.getElementById('eligibleCheck').checked;
+
+      const annualRent = monthlyRent * months;
+      const appliedRent = Math.min(annualRent, 10000000);
+
+      let rate = 0;
+      let reason = '';
+      if (!isEligible) {
+        rate = 0;
+        reason = '무주택·주택규모·전입신고 요건 미충족';
+      } else if (salary > 80000000) {
+        rate = 0;
+        reason = '총급여 8,000만 원 초과 (세액공제 제외)';
+      } else if (salary <= 55000000) {
+        rate = 0.17;
+      } else {
+        rate = 0.15;
+      }
+
+      const incomeTaxCredit = appliedRent * rate;
+      const localTaxCredit = incomeTaxCredit * 0.1;
+      const totalRefund = incomeTaxCredit + localTaxCredit;
+
+      const hero = document.getElementById('resultHero');
+      const tipBox = document.getElementById('tipBox');
+
+      if (rate > 0) {
+        hero.className = 'result-hero';
+        document.getElementById('heroLabel').textContent = '예상 연말정산 월세 환급액 (지방소득세 포함)';
+        document.getElementById('totalRefund').textContent = fmt(totalRefund);
+        document.getElementById('heroSub').textContent = `소득세 ${fmt(incomeTaxCredit)} + 지방소득세 ${fmt(localTaxCredit)}`;
+        document.getElementById('rateBox').textContent = `${(rate * 100).toFixed(0)}% (실질 ${(rate * 110).toFixed(1)}%)`;
+        document.getElementById('appliedRentBox').textContent = fmt(appliedRent);
+
+        const rentMonthsBack = monthlyRent > 0 ? (totalRefund / monthlyRent).toFixed(1) : '0.0';
+        tipBox.className = 'tip-box';
+        tipBox.innerHTML = `<strong>환급 체감 효과:</strong> 1년 치 월세 중 약 <strong>${rentMonthsBack}개월 치 월세</strong>를 연말정산으로 돌려받는 효과입니다. (최대 환급 한도: 5,500만 이하 187만 원 / 8,000만 이하 165만 원)`;
+      } else {
+        hero.className = 'result-hero warn';
+        document.getElementById('heroLabel').textContent = '월세 세액공제 대상 아님';
+        document.getElementById('totalRefund').textContent = '0원 (현금영수증 권장)';
+        document.getElementById('heroSub').textContent = reason;
+        document.getElementById('rateBox').textContent = '미적용 (0%)';
+        document.getElementById('appliedRentBox').textContent = '0원';
+
+        tipBox.className = 'tip-box warn';
+        tipBox.innerHTML = `<strong>대안 팁 (현금영수증 소득공제):</strong> 월세 세액공제를 못 받더라도 홈택스에서 '주택임차료 현금영수증'을 신청하면 연간 <strong>${fmt(annualRent)}</strong>에 대해 체크카드와 동일한 <strong>30% 소득공제</strong>를 받을 수 있습니다.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>연간 총 월세 납부액 (${months}개월)</td><td>${fmt(annualRent)}</td></tr>
+        <tr><td>세액공제 대상 월세 (연 1,000만 원 한도)</td><td>${fmt(rate > 0 ? appliedRent : 0)}</td></tr>
+        <tr><td>적용 공제율</td><td>${(rate * 100).toFixed(0)}%</td></tr>
+        <tr><td>소득세 세액공제액</td><td>${fmt(incomeTaxCredit)}</td></tr>
+        <tr><td>지방소득세 절감액 (10%)</td><td>+ ${fmt(localTaxCredit)}</td></tr>
+        <tr class="total"><td>최종 예상 환급액 합계</td><td style="color:var(--primary)">${fmt(totalRefund)}</td></tr>
+      `;
+    }
+
+    ['salary', 'monthlyRent', 'months'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
