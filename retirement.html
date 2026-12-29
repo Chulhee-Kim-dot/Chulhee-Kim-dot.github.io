@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>퇴직금 실수령액 & IRP 연금 수령 세금 감면(30~40%) 비교 계산기</title>
+  <meta name="description" content="퇴직금과 근속연수를 입력하면 일시금 수령 시 퇴직소득세와 IRP 연금 수령 시 30%~40% 세금 감면 절세액을 한 번에 비교해 드립니다." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 18px 12px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 30px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; }
+
+    .save-box {
+      padding: 14px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 1.6;
+      background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    th { color: var(--sub); font-size: 12px; }
+    tr.highlight td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>퇴직금 실수령액 & IRP 절세 비교기</h1>
+      <p>일시금 수령과 IRP 연금 수령(30~40% 세금 감면)의 실수령액을 비교하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="retirePay">세전 퇴직금 총액</label>
+        <div class="input-wrap">
+          <input type="number" id="retirePay" value="10000" min="0" step="500" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('retirePay', 3000)">3천만</button>
+          <button class="preset-btn" onclick="setVal('retirePay', 5000)">5천만</button>
+          <button class="preset-btn" onclick="setVal('retirePay', 10000)">1억</button>
+          <button class="preset-btn" onclick="setVal('retirePay', 20000)">2억</button>
+          <button class="preset-btn" onclick="setVal('retirePay', 30000)">3억</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="years">근속연수 (1년 미만 기간은 1년으로 올림)</label>
+        <span class="hint">근속연수가 길수록 공제 금액이 커져 퇴직소득세가 크게 줄어듭니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="years" value="10" min="1" max="50" step="1" />
+          <span>년</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('years', 5)">5년</button>
+          <button class="preset-btn" onclick="setVal('years', 10)">10년</button>
+          <button class="preset-btn" onclick="setVal('years', 15)">15년</button>
+          <button class="preset-btn" onclick="setVal('years', 20)">20년</button>
+          <button class="preset-btn" onclick="setVal('years', 25)">25년</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">일시금 수령 시 예상 실수령액</div>
+        <div class="value" id="lumpNet">0원</div>
+        <div class="sub-val" id="lumpTaxSub">퇴직소득세(지방세 포함) 0원 차감</div>
+      </div>
+
+      <div class="save-box" id="saveBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">수령 방식별 세금 및 실수령액 비교</div>
+      <table>
+        <thead>
+          <tr>
+            <th>수령 방식</th>
+            <th>예상 세금</th>
+            <th>실수령액</th>
+            <th>절세액</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+      <p class="note">
+        * 2023년 개정된 근속연수공제(5년 이하 100만~20년 초과 300만 원) 및 지방소득세(10%)가 모두 반영된 계산입니다.<br />
+        * IRP 연금 수령 시 만 55세 이후 연금수령한도 내에서 인출하면 1~10년 차는 퇴직소득세의 30%, 11년 차 이후 수령분은 40%가 감면됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 퇴직금은 무조건 IRP 계좌로 받아야 하나요?</h3>
+      <p>만 55세 미만 퇴직자이면서 퇴직금이 300만 원을 초과하는 경우, 법적으로 IRP 계좌로 의무 이전됩니다. 다만 IRP로 받은 뒤 원한다면 해지해서 일시금으로 찾을 수 있습니다(이때 일시금 퇴직소득세 부과).</p>
+      <h3>2. IRP에서 연금으로 받으면 건강보험료가 오르나요?</h3>
+      <p>아니요. 퇴직금(퇴직소득)을 IRP에서 연금으로 수령하는 금액은 국민연금 같은 공적연금이 아니라 <strong>사적연금</strong>에 해당하므로 건강보험료 산정 소득에 포함되지 않습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calcRetirementTax(pay, years) {
+      if (pay <= 0 || years <= 0) return 0;
+
+      // 1. 근속연수공제 (2023 개정 기준)
+      let serviceDed = 0;
+      if (years <= 5) {
+        serviceDed = years * 1000000;
+      } else if (years <= 10) {
+        serviceDed = 5000000 + (years - 5) * 2000000;
+      } else if (years <= 20) {
+        serviceDed = 15000000 + (years - 10) * 2500000;
+      } else {
+        serviceDed = 40000000 + (years - 20) * 3000000;
+      }
+
+      // 2. 환산급여
+      const afterService = Math.max(0, pay - serviceDed);
+      const convPay = (afterService * 12) / years;
+
+      // 3. 환산급여공제
+      let convDed = 0;
+      if (convPay <= 8000000) {
+        convDed = convPay;
+      } else if (convPay <= 70000000) {
+        convDed = 8000000 + (convPay - 8000000) * 0.6;
+      } else if (convPay <= 100000000) {
+        convDed = 45200000 + (convPay - 70000000) * 0.55;
+      } else if (convPay <= 300000000) {
+        convDed = 61700000 + (convPay - 100000000) * 0.45;
+      } else {
+        convDed = 151700000 + (convPay - 300000000) * 0.35;
+      }
+
+      // 4. 과세표준
+      const taxBase = Math.max(0, convPay - convDed);
+
+      // 5. 환산산출세액 (기본세율)
+      let convTax = 0;
+      if (taxBase <= 14000000) {
+        convTax = taxBase * 0.06;
+      } else if (taxBase <= 50000000) {
+        convTax = taxBase * 0.15 - 1260000;
+      } else if (taxBase <= 88000000) {
+        convTax = taxBase * 0.24 - 5760000;
+      } else if (taxBase <= 150000000) {
+        convTax = taxBase * 0.35 - 15440000;
+      } else if (taxBase <= 300000000) {
+        convTax = taxBase * 0.38 - 19940000;
+      } else if (taxBase <= 500000000) {
+        convTax = taxBase * 0.40 - 25940000;
+      } else if (taxBase <= 1000000000) {
+        convTax = taxBase * 0.42 - 35940000;
+      } else {
+        convTax = taxBase * 0.45 - 65940000;
+      }
+
+      // 6. 산출세액 + 지방소득세(10%)
+      const incomeTax = (convTax * years) / 12;
+      const totalTax = incomeTax * 1.1;
+      return Math.max(0, totalTax);
+    }
+
+    function calculate() {
+      const pay = (parseFloat(document.getElementById('retirePay').value) || 0) * 10000;
+      const years = Math.max(1, parseInt(document.getElementById('years').value, 10) || 1);
+
+      const lumpTax = calcRetirementTax(pay, years);
+      const lumpNet = Math.max(0, pay - lumpTax);
+
+      const irp30Tax = lumpTax * 0.7;
+      const irp30Net = Math.max(0, pay - irp30Tax);
+      const save30 = lumpTax - irp30Tax;
+
+      const irp40Tax = lumpTax * 0.6;
+      const irp40Net = Math.max(0, pay - irp40Tax);
+      const save40 = lumpTax - irp40Tax;
+
+      document.getElementById('lumpNet').textContent = fmt(lumpNet);
+      document.getElementById('lumpTaxSub').textContent =
+        `퇴직소득세(지방세 포함) ${fmt(lumpTax)} 차감 (실효세율 ${pay > 0 ? ((lumpTax / pay) * 100).toFixed(2) : '0.00'}%)`;
+
+      const saveBox = document.getElementById('saveBox');
+      if (lumpTax === 0) {
+        saveBox.innerHTML = '<strong>퇴직소득세 0원 구간!</strong> 근속연수공제 범위 내이므로 일시금으로 받아도 세금이 없습니다.';
+      } else {
+        saveBox.innerHTML = `<strong>IRP 연금 수령 시 최대 ${fmt(save30)} ~ ${fmt(save40)} 절세!</strong><br />일시금 대신 IRP에서 연금으로 나누어 받으면 퇴직소득세의 30%(11년 차 이후 40%)를 아낄 수 있습니다.`;
+      }
+
+      document.getElementById('compareBody').innerHTML = `
+        <tr>
+          <td>일시금 수령</td>
+          <td style="color:var(--red)">${fmt(lumpTax)}</td>
+          <td>${fmt(lumpNet)}</td>
+          <td>-</td>
+        </tr>
+        <tr class="highlight">
+          <td>IRP 연금 (30% 감면)</td>
+          <td>${fmt(irp30Tax)}</td>
+          <td>${fmt(irp30Net)}</td>
+          <td style="color:var(--green)">+${fmt(save30)}</td>
+        </tr>
+        <tr>
+          <td>IRP 11년차 이후 (40% 감면)</td>
+          <td>${fmt(irp40Tax)}</td>
+          <td>${fmt(irp40Net)}</td>
+          <td style="color:var(--primary)">+${fmt(save40)}</td>
+        </tr>
+      `;
+    }
+
+    ['retirePay', 'years'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
