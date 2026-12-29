@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>2027 직장인 연봉 실수령액 & 4대보험 계산기 (국민연금 10% 반영)</title>
+  <meta name="description" content="2027년 국민연금 10%(근로자 5%), 건강보험 7.19%, 장기요양 13.90% 최신 요율을 반영해 연봉별 월 실수령액과 4대보험·근로소득세 공제 내역을 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.red { color: var(--red); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>2027 연봉 실수령액 & 4대보험 계산기</h1>
+      <p>2027년 국민연금 10%·장기요양 인상 요율을 반영한 월 실수령액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="annualSalary">세전 연봉 (퇴직금 별도)</label>
+        <div class="input-wrap">
+          <input type="number" id="annualSalary" value="5000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('annualSalary', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('annualSalary', 4000)">4,000만</button>
+          <button class="preset-btn" onclick="setVal('annualSalary', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('annualSalary', 7000)">7,000만</button>
+          <button class="preset-btn" onclick="setVal('annualSalary', 10000)">1억</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="nonTax">월 비과세액 (식대 등)</label>
+          <div class="input-wrap">
+            <input type="number" id="nonTax" value="20" min="0" step="10" />
+            <span>만 원</span>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="dependents">부양가족 수 (본인 포함)</label>
+          <div class="input-wrap">
+            <input type="number" id="dependents" value="1" min="1" max="11" step="1" />
+            <span>명</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">2027년 예상 월 실수령액</div>
+        <div class="value" id="monthlyNet">0원</div>
+        <div class="sub-val" id="annualNetSub">연간 실수령액 약 0원 (실수령 비율 0%)</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">월 세전 급여</div>
+          <div class="s-val" id="monthlyGrossBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">월 공제액 합계</div>
+          <div class="s-val red" id="monthlyDedBox">- 0원</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">월 공제 항목별 상세 내역 (2027년 요율)</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 2027년 근로자 부담 요율: 국민연금 5.0%(기준소득월액 상한 659만 원), 건강보험 3.595%(동결), 장기요양보험 건보료의 13.90%, 고용보험 0.9%(현행 기준).<br />
+        * 근로소득세는 국세청 간이세액표 추정치이며, 실제 급여명세서는 회사의 원천징수 비율(80%/100%/120%)에 따라 다소 차이가 날 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">2027년 4대보험 핵심 변경점</div>
+      <h3>1. 2026년 대비 월급에서 무엇이 더 빠지나요?</h3>
+      <p>국민연금 보험료율이 9.5%에서 <strong>10.0%(근로자 5.0%)</strong>로, 장기요양보험료율이 건강보험료의 13.14%에서 <strong>13.90%</strong>로 인상됩니다. 건강보험료율은 7.19%로 동결되었습니다.</p>
+      <h3>2. 월급이 700만 원 이상이어도 국민연금은 더 안 오르나요?</h3>
+      <p>네. 국민연금은 기준소득월액 상한(2027년 6월까지 659만 원)이 있어, 월 과세 급여가 659만 원을 넘더라도 근로자 본인 부담금은 월 <strong>329,500원</strong>이 최대치입니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calcAnnualIncomeTax(annualTaxable, dependents) {
+      // 근로소득공제
+      let earnedDed = 0;
+      if (annualTaxable <= 5000000) earnedDed = annualTaxable * 0.7;
+      else if (annualTaxable <= 15000000) earnedDed = 3500000 + (annualTaxable - 5000000) * 0.4;
+      else if (annualTaxable <= 45000000) earnedDed = 7500000 + (annualTaxable - 15000000) * 0.15;
+      else if (annualTaxable <= 100000000) earnedDed = 12000000 + (annualTaxable - 45000000) * 0.05;
+      else earnedDed = Math.min(20000000, 14750000 + (annualTaxable - 100000000) * 0.02);
+
+      const earnedIncome = Math.max(0, annualTaxable - earnedDed);
+      const personalDed = dependents * 1500000;
+      const pensionDed = Math.min(annualTaxable / 12, 6590000) * 0.05 * 12;
+      const specialDed = annualTaxable <= 30000000 ? 3100000 + annualTaxable * 0.04 : 3100000 + annualTaxable * 0.02;
+
+      const taxBase = Math.max(0, earnedIncome - personalDed - pensionDed - specialDed);
+
+      let calcTax = 0;
+      if (taxBase <= 14000000) calcTax = taxBase * 0.06;
+      else if (taxBase <= 50000000) calcTax = taxBase * 0.15 - 1260000;
+      else if (taxBase <= 88000000) calcTax = taxBase * 0.24 - 5760000;
+      else if (taxBase <= 150000000) calcTax = taxBase * 0.35 - 15440000;
+      else if (taxBase <= 300000000) calcTax = taxBase * 0.38 - 19940000;
+      else if (taxBase <= 500000000) calcTax = taxBase * 0.40 - 25940000;
+      else if (taxBase <= 1000000000) calcTax = taxBase * 0.42 - 35940000;
+      else calcTax = taxBase * 0.45 - 65940000;
+
+      // 근로소득세액공제
+      let taxCredit = calcTax <= 1300000 ? calcTax * 0.55 : 715000 + (calcTax - 1300000) * 0.30;
+      const creditLimit = annualTaxable <= 33000000 ? 740000 : (annualTaxable <= 70000000 ? 660000 : 500000);
+      taxCredit = Math.min(taxCredit, creditLimit);
+
+      return Math.max(0, calcTax - taxCredit);
+    }
+
+    function calculate() {
+      const annualSalary = (parseFloat(document.getElementById('annualSalary').value) || 0) * 10000;
+      const nonTax = (parseFloat(document.getElementById('nonTax').value) || 0) * 10000;
+      const dependents = Math.max(1, parseInt(document.getElementById('dependents').value, 10) || 1);
+
+      const monthlyGross = annualSalary / 12;
+      const monthlyTaxable = Math.max(0, monthlyGross - nonTax);
+
+      // 2027년 4대보험 (근로자 몫, 10원 미만 절사)
+      const pensionBase = monthlyTaxable > 0 ? Math.min(Math.max(monthlyTaxable, 410000), 6590000) : 0;
+      const pension = Math.floor((pensionBase * 0.05) / 10) * 10;
+      const health = Math.floor((monthlyTaxable * 0.03595) / 10) * 10;
+      const care = Math.floor((health * 0.1390) / 10) * 10;
+      const emp = Math.floor((monthlyTaxable * 0.009) / 10) * 10;
+
+      // 근로소득세 & 지방소득세
+      const annualIncomeTax = calcAnnualIncomeTax(monthlyTaxable * 12, dependents);
+      const incomeTax = Math.floor((annualIncomeTax / 12) / 10) * 10;
+      const localTax = Math.floor((incomeTax * 0.1) / 10) * 10;
+
+      const totalDed = pension + health + care + emp + incomeTax + localTax;
+      const monthlyNet = Math.max(0, monthlyGross - totalDed);
+      const netRatio = monthlyGross > 0 ? ((monthlyNet / monthlyGross) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('monthlyNet').textContent = fmt(monthlyNet);
+      document.getElementById('annualNetSub').textContent =
+        `연간 실수령액 약 ${fmt(monthlyNet * 12)} (실수령 비율 ${netRatio}%)`;
+      document.getElementById('monthlyGrossBox').textContent = fmt(monthlyGross);
+      document.getElementById('monthlyDedBox').textContent = `- ${fmt(totalDed)}`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>국민연금 (5.0%, 상한 329,500원)</td><td>- ${fmt(pension)}</td></tr>
+        <tr><td>건강보험 (3.595%)</td><td>- ${fmt(health)}</td></tr>
+        <tr><td>장기요양보험 (건보료의 13.90%)</td><td>- ${fmt(care)}</td></tr>
+        <tr><td>고용보험 (0.9%)</td><td>- ${fmt(emp)}</td></tr>
+        <tr><td>근로소득세 (간이세액 추정)</td><td>- ${fmt(incomeTax)}</td></tr>
+        <tr><td>지방소득세 (소득세의 10%)</td><td>- ${fmt(localTax)}</td></tr>
+        <tr class="total"><td>공제액 합계</td><td style="color:var(--red)">- ${fmt(totalDed)}</td></tr>
+        <tr class="total"><td>예상 월 실수령액</td><td style="color:var(--primary)">${fmt(monthlyNet)}</td></tr>
+      `;
+    }
+
+    ['annualSalary', 'nonTax', 'dependents'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
