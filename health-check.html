@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>건강보험료 피부양자 탈락 자가진단 체커 (소득·재산·사업소득 기준)</title>
+  <meta name="description" content="연간 합산 소득 2,000만 원, 사업소득, 재산세 과세표준(5.4억·9억) 기준을 입력해 건강보험 피부양자 자격 유지 및 탈락 여부를 10초 만에 확인해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --red-bg: #fee2e2;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.4;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero.pass { background: var(--green-bg); }
+    .result-hero.fail { background: var(--red-bg); }
+    .result-hero .label { font-size: 13px; font-weight: 600; color: #4e5968; }
+    .result-hero .value { font-size: 26px; font-weight: 800; margin: 6px 0; letter-spacing: -0.5px; }
+    .result-hero.pass .value { color: #027a48; }
+    .result-hero.fail .value { color: #b91c1c; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; }
+
+    .reason-list { list-style: none; margin-top: 10px; }
+    .reason-list li {
+      font-size: 13px; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px;
+      background: #fff5f5; color: #b91c1c; font-weight: 500;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    }
+    .badge-pass { background: var(--green-bg); color: #027a48; }
+    .badge-fail { background: var(--red-bg); color: #b91c1c; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>건보료 피부양자 탈락 자가진단 체커</h1>
+      <p>소득·사업소득·재산 기준을 입력해 피부양자 자격 유지 여부를 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="totalIncome">연간 합산 소득 (공적연금·금융·근로·기타소득 등)</label>
+        <span class="hint">이자·배당(금융소득)은 연 1,000만 원 초과 시 전액 합산됩니다. (사적연금은 제외)</span>
+        <div class="input-wrap">
+          <input type="number" id="totalIncome" value="1200" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('totalIncome', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 900)">900만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 1500)">1,500만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 2000)">2,000만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 2500)">2,500만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>사업자등록 여부</label>
+        <div class="tabs" id="bizTabs">
+          <button class="tab-btn active" data-biz="none" onclick="setBiz('none')">사업소득<br>없음</button>
+          <button class="tab-btn" data-biz="unreg" onclick="setBiz('unreg')">미등록<br>(프리랜서)</button>
+          <button class="tab-btn" data-biz="reg" onclick="setBiz('reg')">사업자등록<br>있음</button>
+        </div>
+      </div>
+
+      <div class="input-group" id="bizIncomeWrap" style="display:none;">
+        <label for="bizIncome">연간 사업소득 금액 (필요경비 제외 후 순소득)</label>
+        <div class="input-wrap">
+          <input type="number" id="bizIncome" value="0" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="propertyTaxBase">재산세 과세표준 합계 (주택·토지·건축물)</label>
+        <span class="hint">시세가 아니라 '재산세 고지서'에 적힌 과세표준(보통 공시가격의 45~60%) 기준입니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="propertyTaxBase" value="40000" min="0" step="1000" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('propertyTaxBase', 0)">무주택 (0원)</button>
+          <button class="preset-btn" onclick="setVal('propertyTaxBase', 30000)">3억</button>
+          <button class="preset-btn" onclick="setVal('propertyTaxBase', 54000)">5.4억</button>
+          <button class="preset-btn" onclick="setVal('propertyTaxBase', 70000)">7억</button>
+          <button class="preset-btn" onclick="setVal('propertyTaxBase', 95000)">9.5억</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero pass" id="resultHero">
+        <div class="label">건강보험 피부양자 판정 결과</div>
+        <div class="value" id="resultTitle">피부양자 자격 유지 가능</div>
+        <div class="sub-val" id="resultSub">소득·사업·재산 기준을 모두 충족합니다.</div>
+      </div>
+      <ul class="reason-list" id="reasonList"></ul>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">항목별 충족 여부 상세</div>
+      <table>
+        <thead>
+          <tr>
+            <th>심사 항목</th>
+            <th>기준</th>
+            <th>판정</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 기혼자의 경우 부부 중 1명이라도 소득 요건(연 2,000만 원 초과 또는 사업소득 기준 초과)을 넘으면 배우자도 함께 피부양자에서 탈락합니다.<br />
+        * 장애인·국가유공자·보훈보상대상자는 사업자등록이 있어도 연간 사업소득 500만 원 이하까지 예외적으로 인정됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 재산세 과세표준 5억 4천만 원은 아파트 시세로 얼마인가요?</h3>
+      <p>1주택자 기준 공정시장가액비율(45%)을 적용하면 과세표준 5억 4천만 원은 공시가격 약 12억 원, 시세 기준으로는 대략 16억~17억 원 수준에 해당합니다.</p>
+      <h3>2. 피부양자에서 탈락하면 바로 지역가입자 건보료를 내나요?</h3>
+      <p>네, 지역가입자로 전환됩니다. 다만 직장 퇴직으로 인해 탈락하는 경우라면 '임의계속가입 제도'를 신청해 최대 3년간 퇴직 전 직장 건보료 수준으로 납부하는 것이 유리할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let bizType = 'none';
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setBiz(type) {
+      bizType = type;
+      document.querySelectorAll('#bizTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.biz === type);
+      });
+      const wrap = document.getElementById('bizIncomeWrap');
+      wrap.style.display = type === 'none' ? 'none' : 'block';
+      if (type === 'none') document.getElementById('bizIncome').value = 0;
+      calculate();
+    }
+
+    function calculate() {
+      const totalIncome = parseFloat(document.getElementById('totalIncome').value) || 0;
+      const bizIncome = bizType === 'none' ? 0 : (parseFloat(document.getElementById('bizIncome').value) || 0);
+      const prop = parseFloat(document.getElementById('propertyTaxBase').value) || 0;
+
+      const reasons = [];
+
+      // 1. 연간 합산 소득 (2,000만 원 이하)
+      const incomePass = totalIncome <= 2000;
+      if (!incomePass) {
+        reasons.push(`연간 합산 소득(${totalIncome.toLocaleString()}만 원)이 2,000만 원을 초과했습니다.`);
+      }
+
+      // 2. 사업소득 기준
+      let bizPass = true;
+      let bizRuleText = '해당 없음';
+      if (bizType === 'reg') {
+        bizRuleText = '사업소득 0원';
+        if (bizIncome > 0) {
+          bizPass = false;
+          reasons.push('사업자등록이 있는 상태에서 사업소득이 발생해 탈락 대상입니다.');
+        }
+      } else if (bizType === 'unreg') {
+        bizRuleText = '연 500만 원 이하';
+        if (bizIncome > 500) {
+          bizPass = false;
+          reasons.push(`미등록 사업소득(${bizIncome.toLocaleString()}만 원)이 500만 원을 초과했습니다.`);
+        }
+      }
+
+      // 3. 재산세 과세표준 기준
+      let propPass = true;
+      let propRuleText = '5.4억 이하';
+      if (prop > 90000) {
+        propPass = false;
+        propRuleText = '9억 이하 필수';
+        reasons.push(`재산세 과세표준(${(prop / 10000).toFixed(2)}억 원)이 9억 원을 초과해 소득과 무관하게 탈락합니다.`);
+      } else if (prop > 54000) {
+        propRuleText = '5.4~9억 (소득 1천만 이하)';
+        if (totalIncome > 1000) {
+          propPass = false;
+          reasons.push(`재산세 과세표준이 5.4억 초과~9억 이하 구간이나, 합산 소득(${totalIncome.toLocaleString()}만 원)이 1,000만 원을 초과했습니다.`);
+        }
+      }
+
+      const allPass = incomePass && bizPass && propPass;
+      const hero = document.getElementById('resultHero');
+      const title = document.getElementById('resultTitle');
+      const sub = document.getElementById('resultSub');
+
+      if (allPass) {
+        hero.className = 'result-hero pass';
+        title.textContent = '피부양자 자격 유지 가능';
+        sub.textContent = '입력하신 소득·사업·재산 기준을 모두 충족합니다.';
+      } else {
+        hero.className = 'result-hero fail';
+        title.textContent = '피부양자 탈락 위험';
+        sub.textContent = `아래 ${reasons.length}개 항목이 기준을 초과했습니다.`;
+      }
+
+      document.getElementById('reasonList').innerHTML = reasons.map(r => `<li>⚠️ ${r}</li>`).join('');
+
+      const badge = ok => ok
+        ? '<span class="badge badge-pass">충족</span>'
+        : '<span class="badge badge-fail">초과(탈락)</span>';
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>연간 합산 소득</td><td>2,000만 원 이하</td><td>${badge(incomePass)}</td></tr>
+        <tr><td>사업소득 요건</td><td>${bizRuleText}</td><td>${badge(bizPass)}</td></tr>
+        <tr><td>재산세 과세표준</td><td>${propRuleText}</td><td>${badge(propPass)}</td></tr>
+      `;
+    }
+
+    ['totalIncome', 'bizIncome', 'propertyTaxBase'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
