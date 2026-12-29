@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>주택청약 가점 계산기 (무주택·부양가족·통장기간·배우자 합산)</title>
+  <meta name="description" content="무주택기간(32점), 부양가족 수(35점), 청약통장 가입기간(17점)과 배우자 통장 합산(최대 3점)을 선택해 내 청약 가점(84점 만점)을 10초 만에 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --yellow-bg: #fef3c7;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    select {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; font-size: 15px; font-weight: 600; color: var(--text);
+      background: #fff; outline: none; cursor: pointer; transition: border-color 0.2s;
+    }
+    select:focus { border-color: var(--primary); }
+
+    .result-hero {
+      text-align: center; padding: 22px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 36px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .score-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .score-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center;
+    }
+    .score-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .score-item .s-val { font-size: 18px; font-weight: 800; color: var(--text); }
+    .score-item .s-max { font-size: 11px; color: var(--sub); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+    .tip-box.info { background: var(--primary-bg); color: #1b64da; }
+    .tip-box.warn { background: var(--yellow-bg); color: #92400e; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>주택청약 가점 계산기</h1>
+      <p>무주택기간·부양가족·청약통장 가입기간으로 내 청약 점수(84점 만점)를 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="homeless">1. 무주택기간 (최대 32점)</label>
+        <span class="hint">만 30세부터 산정 (만 30세 전 혼인 시 혼인신고일 기준). 주택을 처분한 경우 처분일 다음 날부터 산정합니다.</span>
+        <select id="homeless" onchange="calculate()">
+          <option value="0">만 30세 미만 미혼 무주택자 (0점)</option>
+          <option value="2">1년 미만 (2점)</option>
+          <option value="4">1년 이상 ~ 2년 미만 (4점)</option>
+          <option value="6">2년 이상 ~ 3년 미만 (6점)</option>
+          <option value="8">3년 이상 ~ 4년 미만 (8점)</option>
+          <option value="10">4년 이상 ~ 5년 미만 (10점)</option>
+          <option value="12">5년 이상 ~ 6년 미만 (12점)</option>
+          <option value="14">6년 이상 ~ 7년 미만 (14점)</option>
+          <option value="16">7년 이상 ~ 8년 미만 (16점)</option>
+          <option value="18">8년 이상 ~ 9년 미만 (18점)</option>
+          <option value="20" selected>9년 이상 ~ 10년 미만 (20점)</option>
+          <option value="22">10년 이상 ~ 11년 미만 (22점)</option>
+          <option value="24">11년 이상 ~ 12년 미만 (24점)</option>
+          <option value="26">12년 이상 ~ 13년 미만 (26점)</option>
+          <option value="28">13년 이상 ~ 14년 미만 (28점)</option>
+          <option value="30">14년 이상 ~ 15년 미만 (30점)</option>
+          <option value="32">15년 이상 (32점 만점)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="dependents">2. 부양가족 수 (본인 제외, 최대 35점)</label>
+        <span class="hint">배우자, 직계존속(3년 이상 동일 주민등록), 미혼 직계비속(자녀) 포함</span>
+        <select id="dependents" onchange="calculate()">
+          <option value="5">0명 (본인 단독, 5점)</option>
+          <option value="10">1명 (10점)</option>
+          <option value="15">2명 (15점)</option>
+          <option value="20" selected>3명 (20점)</option>
+          <option value="25">4명 (25점)</option>
+          <option value="30">5명 (30점)</option>
+          <option value="35">6명 이상 (35점 만점)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="account">3. 본인 청약통장 가입기간 (최대 17점)</label>
+        <select id="account" onchange="calculate()">
+          <option value="1">6개월 미만 (1점)</option>
+          <option value="2">6개월 이상 ~ 1년 미만 (2점)</option>
+          <option value="3">1년 이상 ~ 2년 미만 (3점)</option>
+          <option value="4">2년 이상 ~ 3년 미만 (4점)</option>
+          <option value="5">3년 이상 ~ 4년 미만 (5점)</option>
+          <option value="6">4년 이상 ~ 5년 미만 (6점)</option>
+          <option value="7">5년 이상 ~ 6년 미만 (7점)</option>
+          <option value="8">6년 이상 ~ 7년 미만 (8점)</option>
+          <option value="9">7년 이상 ~ 8년 미만 (9점)</option>
+          <option value="10" selected>8년 이상 ~ 9년 미만 (10점)</option>
+          <option value="11">9년 이상 ~ 10년 미만 (11점)</option>
+          <option value="12">10년 이상 ~ 11년 미만 (12점)</option>
+          <option value="13">11년 이상 ~ 12년 미만 (13점)</option>
+          <option value="14">12년 이상 ~ 13년 미만 (14점)</option>
+          <option value="15">13년 이상 ~ 14년 미만 (15점)</option>
+          <option value="16">14년 이상 ~ 15년 미만 (16점)</option>
+          <option value="17">15년 이상 (17점 만점)</option>
+        </select>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="spouseAccount">4. 배우자 청약통장 가입기간 합산 (선택, 최대 3점)</label>
+        <span class="hint">배우자 통장 기간의 50%를 합산(최대 3점)하되, 본인+배우자 합산 17점 한도입니다.</span>
+        <select id="spouseAccount" onchange="calculate()">
+          <option value="0" selected>해당 없음 / 미혼 (0점)</option>
+          <option value="1">1년 미만 (1점)</option>
+          <option value="2">1년 이상 ~ 2년 미만 (2점)</option>
+          <option value="3">2년 이상 (3점 최대)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">나의 최종 주택청약 가점</div>
+        <div class="value" id="totalScore">0점</div>
+        <div class="sub-val" id="heroSub">84점 만점 기준 (만점 대비 0%)</div>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-item">
+          <div class="s-label">무주택기간</div>
+          <div class="s-val" id="scoreHome">0점</div>
+          <div class="s-max">/ 32점</div>
+        </div>
+        <div class="score-item">
+          <div class="s-label">부양가족</div>
+          <div class="s-val" id="scoreDep">0점</div>
+          <div class="s-max">/ 35점</div>
+        </div>
+        <div class="score-item">
+          <div class="s-label">청약통장</div>
+          <div class="s-val" id="scoreAcc">0점</div>
+          <div class="s-max">/ 17점</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">항목별 가점 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 민간분양 가점제(84점 만점) 기준이며, 공공분양 일반공급은 가점이 아닌 <strong>청약통장 납입인정금액(월 최대 25만 원)</strong> 순으로 당첨자를 선정합니다.<br />
+        * 실제 청약 신청 시 부양가족 요건(직계존속 3년 이상 등본 등재, 유주택 부모 제외 등)을 잘못 입력하면 부적격 당첨으로 취소되므로 반드시 청약홈에서 최종 확인하세요.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 서울·수도권 인기 단지 당첨 안정권은 몇 점인가요?</h3>
+      <p>단지 입지와 분양가에 따라 다르지만, 최근 서울 핵심지(강남·마용성 등)는 <strong>65~74점 이상</strong>, 수도권 주요 택지지구는 <strong>55~65점대</strong>에서 당첨 커트라인이 형성되는 경우가 많습니다.</p>
+      <h3>2. 가점이 낮으면 아예 당첨 가능성이 없나요?</h3>
+      <p>아니요. 규제지역 외 일반 지역에서는 전용 85㎡ 이하도 <strong>추첨제 비율이 60%</strong>(85㎡ 초과는 100%)에 달하므로, 가점이 40~50점대 이하라도 추첨제 물량이나 생애최초·신혼부부·신생아 특별공급을 노리는 것이 유리합니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const home = parseInt(document.getElementById('homeless').value, 10) || 0;
+      const dep = parseInt(document.getElementById('dependents').value, 10) || 0;
+      const accRaw = parseInt(document.getElementById('account').value, 10) || 0;
+      const spouseRaw = parseInt(document.getElementById('spouseAccount').value, 10) || 0;
+
+      const accTotal = Math.min(17, accRaw + spouseRaw);
+      const appliedSpouse = accTotal - accRaw;
+      const total = home + dep + accTotal;
+      const pct = ((total / 84) * 100).toFixed(1);
+
+      document.getElementById('totalScore').textContent = `${total}점`;
+      document.getElementById('heroSub').textContent = `84점 만점 기준 (만점 대비 ${pct}%)`;
+      document.getElementById('scoreHome').textContent = `${home}점`;
+      document.getElementById('scoreDep').textContent = `${dep}점`;
+      document.getElementById('scoreAcc').textContent = `${accTotal}점`;
+
+      const tipBox = document.getElementById('tipBox');
+      if (total >= 65) {
+        tipBox.className = 'tip-box';
+        tipBox.innerHTML = '<strong>상위권 가점입니다!</strong> 서울 주요 인기 단지 및 수도권 핵심 입지 가점제 당첨을 적극적으로 노려볼 수 있는 점수대입니다.';
+      } else if (total >= 50) {
+        tipBox.className = 'tip-box info';
+        tipBox.innerHTML = '<strong>중상위권 가점입니다.</strong> 수도권 유망 단지 가점제와 전용 85㎡ 이하 추첨제(60%) 물량을 병행해 공략하는 전략이 유리합니다.';
+      } else {
+        tipBox.className = 'tip-box warn';
+        tipBox.innerHTML = '<strong>추첨제·특별공급 공략 추천:</strong> 가점제보다는 비규제지역 추첨제 물량, 생애최초·신혼부부·신생아 특공을 우선 검토해 보세요.';
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>무주택기간 점수 (최대 32점)</td><td>${home}점</td></tr>
+        <tr><td>부양가족 수 점수 (최대 35점)</td><td>${dep}점</td></tr>
+        <tr><td>본인 청약통장 가입기간</td><td>${accRaw}점</td></tr>
+        <tr><td>배우자 통장 합산 가점 (한도 내)</td><td>+ ${appliedSpouse}점</td></tr>
+        <tr class="total"><td>최종 합산 청약 가점</td><td style="color:var(--primary)">${total}점 / 84점</td></tr>
+      `;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
