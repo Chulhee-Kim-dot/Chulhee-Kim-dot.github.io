@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>직장인 건강보험료 보수외소득 추가 부과 계산기 (2,000만 원 초과)</title>
+  <meta name="description" content="직장가입자의 월급 외 이자·배당·임대·부업 소득 합계가 연 2,000만 원을 넘을 때 추가로 부과되는 건강보험료(소득월액보험료)와 장기요양보험료를 2027년 요율 기준으로 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero.exempt { background: var(--green-bg); }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero.exempt .value { color: #027a48; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.red { color: var(--red); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>건보료 보수외소득 추가 부과 계산기</h1>
+      <p>직장인의 이자·배당·임대·부업 소득이 연 2,000만 원을 넘을 때 추가 건보료를 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="bizIncome">연간 사업·부업·임대 소득금액 (매출 - 필요경비)</label>
+        <span class="hint">프리랜서·스마트스토어·부동산 임대소득은 경비를 뺀 '순소득금액'을 입력하세요.</span>
+        <div class="input-wrap">
+          <input type="number" id="bizIncome" value="2500" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('bizIncome', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('bizIncome', 1500)">1,500만</button>
+          <button class="preset-btn" onclick="setVal('bizIncome', 2500)">2,500만</button>
+          <button class="preset-btn" onclick="setVal('bizIncome', 4000)">4,000만</button>
+          <button class="preset-btn" onclick="setVal('bizIncome', 6000)">6,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="finIncome">연간 이자·배당 금융소득 (ISA·연금계좌 비과세 제외)</label>
+        <span class="hint">금융소득은 연 1,000만 원 초과 시 전액 합산되며, 1,000만 원 이하는 건보료에 미반영됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="finIncome" value="500" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('finIncome', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('finIncome', 1000)">1,000만 (미반영)</button>
+          <button class="preset-btn" onclick="setVal('finIncome', 1500)">1,500만</button>
+          <button class="preset-btn" onclick="setVal('finIncome', 2500)">2,500만</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="etcIncome">연간 기타·연금소득 (공적연금 100% · 사적연금 분리과세 제외)</label>
+        <div class="input-wrap">
+          <input type="number" id="etcIncome" value="0" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero" id="resultHero">
+        <div class="label">매월 추가 부과 건강보험료 (장기요양 포함)</div>
+        <div class="value" id="monthlyTotal">0원</div>
+        <div class="sub-val" id="heroSub">연간 추가 납부액 약 0원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">건보료 합산 보수외소득</div>
+          <div class="s-val" id="totalIncomeBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">2,000만 원 초과 과세대상</div>
+          <div class="s-val red" id="excessBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">소득월액보험료 산출 상세 내역 (2027년 요율)</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 직장가입자 보수외소득(소득월액보험료)은 회사가 절반을 부담하지 않고 <strong>본인이 100% 전액 부담</strong>합니다. (2027년 건강보험 7.19%, 장기요양보험 건보료의 13.90%, 합계 약 8.19%)<br />
+        * 5월 종합소득세 신고 내역이 국세청에서 건보공단으로 넘어가 당해 <strong>11월분 보험료부터</strong> 고지서가 별도 발송됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 부업·배당 소득이 2,000만 원을 넘으면 회사에 알려지나요?</h3>
+      <p>아니요. 소득월액보험료 고지서는 회사가 아니라 <strong>개인 주소지(또는 모바일·이메일)로 별도 발송</strong>되므로, 보수외소득 때문에 회사에 부업 사실이 자동으로 통보되지는 않습니다.</p>
+      <h3>2. 배당·이자 소득으로 건보료가 늘어나는 것을 막으려면?</h3>
+      <p>일반 계좌 대신 <strong>ISA(중개형), 연금저축펀드, IRP</strong> 계좌에서 배당주·ETF를 운용하면 비과세 또는 분리과세 혜택이 적용되어 보수외소득 합산에서 제외됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const biz = (parseFloat(document.getElementById('bizIncome').value) || 0) * 10000;
+      const finRaw = (parseFloat(document.getElementById('finIncome').value) || 0) * 10000;
+      const etc = (parseFloat(document.getElementById('etcIncome').value) || 0) * 10000;
+
+      // 금융소득은 연 1,000만 원 초과 시 전액 합산, 이하일 때는 0원 처리
+      const finApplied = finRaw > 10000000 ? finRaw : 0;
+      const totalExtra = biz + finApplied + etc;
+
+      const threshold = 20000000;
+      const excessAnnual = Math.max(0, totalExtra - threshold);
+      const excessMonthly = excessAnnual / 12;
+
+      // 2027년 요율: 건보 7.19% (본인 100%), 장기요양 건보료의 13.90%
+      const monthlyHealth = Math.floor((excessMonthly * 0.0719) / 10) * 10;
+      const monthlyCare = Math.floor((monthlyHealth * 0.1390) / 10) * 10;
+      const monthlyTotal = monthlyHealth + monthlyCare;
+      const annualTotal = monthlyTotal * 12;
+
+      const hero = document.getElementById('resultHero');
+      hero.className = monthlyTotal === 0 ? 'result-hero exempt' : 'result-hero';
+      document.getElementById('monthlyTotal').textContent = monthlyTotal === 0 ? '0원 (추가 부과 없음)' : fmt(monthlyTotal);
+      document.getElementById('heroSub').textContent = monthlyTotal === 0
+        ? '건보료 반영 보수외소득이 연 2,000만 원 이하입니다'
+        : `연간 추가 납부액 약 ${fmt(annualTotal)} (본인 100% 부담)`;
+
+      document.getElementById('totalIncomeBox').textContent = fmt(totalExtra);
+      document.getElementById('excessBox').textContent = fmt(excessAnnual);
+
+      const tipBox = document.getElementById('tipBox');
+      if (monthlyTotal === 0) {
+        const remainRoom = Math.max(0, threshold - totalExtra);
+        tipBox.innerHTML = `<strong>추가 부과 안전 구간!</strong> 보수외소득이 <strong>${fmt(remainRoom)}</strong> 더 늘어나기 전까지는 추가 건강보험료가 발생하지 않습니다.`;
+      } else {
+        tipBox.innerHTML = `<strong>절세·건보료 관리 팁:</strong> 연 2,000만 원 초과분에는 약 <strong>8.19%</strong>(건보+장기요양)가 추가 부과됩니다. 배당·이자는 ISA·연금계좌로 옮기고, 부업은 필요경비를 꼼꼼히 챙겨 순소득을 낮추는 것이 핵심입니다.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>사업·부업·임대 순소득</td><td>${fmt(biz)}</td></tr>
+        <tr><td>금융소득 반영액 (${finRaw > 10000000 ? '1,000만 초과 전액 반영' : '1,000만 이하 미반영'})</td><td>${fmt(finApplied)}</td></tr>
+        <tr><td>기타·연금소득</td><td>${fmt(etc)}</td></tr>
+        <tr><td>공제 기준금액 (연 2,000만 원)</td><td>- ${fmt(Math.min(totalExtra, threshold))}</td></tr>
+        <tr><td>월 환산 부과대상 소득 (초과분 ÷ 12)</td><td>${fmt(excessMonthly)}</td></tr>
+        <tr><td>추가 건강보험료 (7.19%)</td><td>+ ${fmt(monthlyHealth)}</td></tr>
+        <tr><td>추가 장기요양보험료 (건보료의 13.90%)</td><td>+ ${fmt(monthlyCare)}</td></tr>
+        <tr class="total"><td>매월 추가 납부 합계</td><td style="color:var(--primary)">${fmt(monthlyTotal)}</td></tr>
+      `;
+    }
+
+    ['bizIncome', 'finIncome', 'etcIncome'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
