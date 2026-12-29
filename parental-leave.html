@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>육아휴직급여 계산기 (최대 250만·6+6 부모육아휴직·사후지급금 폐지)</title>
+  <meta name="description" content="월 통상임금과 육아휴직 기간, 유형(일반·6+6 부모육아휴직·한부모)을 입력해 사후지급금 폐지 기준 월별 실수령액과 총 수령액을 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 10px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    th { color: var(--sub); font-size: 12px; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>육아휴직급여 계산기</h1>
+      <p>사후지급금 폐지(100% 즉시 지급)와 인상된 상한액 기준 예상 수령액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>육아휴직 유형 선택</label>
+        <div class="tabs-3" id="typeTabs">
+          <button class="tab-btn active" data-type="general" onclick="setType('general')">일반 육아휴직<br><strong>월 최대 250만</strong></button>
+          <button class="tab-btn" data-type="sixSix" onclick="setType('sixSix')">6+6 부모육아휴직<br><strong>월 최대 450만</strong></button>
+          <button class="tab-btn" data-type="single" onclick="setType('single')">한부모 특례<br><strong>월 최대 300만</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="wage">월 통상임금 (세전 기준)</label>
+        <span class="hint">기본급 + 정기적·일률적 고정수당(식대·직급수당 등). 연장·야간수당은 제외됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="wage" value="350" min="0" step="10" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('wage', 250)">250만</button>
+          <button class="preset-btn" onclick="setVal('wage', 350)">350만</button>
+          <button class="preset-btn" onclick="setVal('wage', 450)">450만</button>
+          <button class="preset-btn" onclick="setVal('wage', 550)">550만</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="months">육아휴직 사용 기간 (최대 18개월)</label>
+        <span class="hint">기본 12개월이며, 부모 모두 3개월 이상 사용하거나 한부모·중증장애아동 부모는 최대 18개월까지 가능합니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="months" value="12" min="1" max="18" step="1" />
+          <span>개월</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('months', 3)">3개월</button>
+          <button class="preset-btn" onclick="setVal('months', 6)">6개월</button>
+          <button class="preset-btn" onclick="setVal('months', 12)">12개월 (1년)</button>
+          <button class="preset-btn" onclick="setVal('months', 18)">18개월 (1년 6개월)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label" id="heroLabel">12개월 총 예상 육아휴직급여 (비과세)</div>
+        <div class="value" id="totalBenefit">0원</div>
+        <div class="sub-val" id="heroSub">월평균 약 0원 · 사후지급금 없이 매월 100% 지급</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">첫 달 예상 수령액</div>
+          <div class="s-val green" id="firstMonthBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">사후지급금 공제액</div>
+          <div class="s-val">0원 (폐지)</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">기간별 예상 월 수령액 상세</div>
+      <table>
+        <thead>
+          <tr>
+            <th>휴직 구간</th>
+            <th>지급률</th>
+            <th>월 상한</th>
+            <th>예상 월 수령액</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 육아휴직급여는 <strong>전액 비과세</strong> 소득이므로 소득세·지방소득세가 공제되지 않으며, 하한액은 월 70만 원입니다.<br />
+        * 6+6 부모육아휴직제는 생후 18개월 이내 자녀를 대상으로 부모 모두(동시 또는 순차) 육아휴직을 사용할 때 1~6개월 차에 한해 적용됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 사후지급금(25% 유보)은 완전히 사라졌나요?</h3>
+      <p>네. 기존에는 육아휴직급여의 25%를 떼어두었다가 복직 후 6개월이 지나야 지급했지만, 제도 개편으로 <strong>사후지급금이 전면 폐지</strong>되어 휴직 기간 중에 매월 100% 전액을 바로 받습니다.</p>
+      <h3>2. 육아휴직 기간에도 건강보험료나 국민연금을 내야 하나요?</h3>
+      <p>국민연금은 납부예외 신청이 가능하고, 건강보험료는 휴직 기간 동안 납부가 유예되었다가 <strong>복직 후 정산(최대 60% 경감 적용)</strong>하여 분할 납부할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let leaveType = 'general';
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setType(type) {
+      leaveType = type;
+      document.querySelectorAll('#typeTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      calculate();
+    }
+
+    function getMonthRule(m, type) {
+      if (type === 'sixSix') {
+        const caps = [0, 2500000, 2500000, 3000000, 3500000, 4000000, 4500000];
+        if (m <= 6) return { rate: 1.0, cap: caps[m] };
+        return { rate: 0.8, cap: 1600000 };
+      }
+      if (type === 'single') {
+        if (m <= 3) return { rate: 1.0, cap: 3000000 };
+        if (m <= 6) return { rate: 1.0, cap: 2000000 };
+        return { rate: 0.8, cap: 1600000 };
+      }
+      // 일반
+      if (m <= 3) return { rate: 1.0, cap: 2500000 };
+      if (m <= 6) return { rate: 1.0, cap: 2000000 };
+      return { rate: 0.8, cap: 1600000 };
+    }
+
+    function calculate() {
+      const wage = (parseFloat(document.getElementById('wage').value) || 0) * 10000;
+      const months = Math.min(18, Math.max(1, parseInt(document.getElementById('months').value, 10) || 12));
+      const floorAmt = 700000;
+
+      let total = 0;
+      let firstMonth = 0;
+      const monthlyList = [];
+
+      for (let m = 1; m <= months; m++) {
+        const rule = getMonthRule(m, leaveType);
+        const raw = wage * rule.rate;
+        const pay = wage > 0 ? Math.max(floorAmt, Math.min(raw, rule.cap)) : 0;
+        if (m === 1) firstMonth = pay;
+        total += pay;
+        monthlyList.push({ m, rate: rule.rate, cap: rule.cap, pay });
+      }
+
+      const avgMonthly = total / months;
+
+      document.getElementById('heroLabel').textContent = `${months}개월 총 예상 육아휴직급여 (비과세)`;
+      document.getElementById('totalBenefit').textContent = fmt(total);
+      document.getElementById('heroSub').textContent = `월평균 약 ${fmt(avgMonthly)} · 사후지급금 없이 매월 100% 지급`;
+      document.getElementById('firstMonthBox').textContent = fmt(firstMonth);
+
+      const tipBox = document.getElementById('tipBox');
+      if (leaveType === 'sixSix') {
+        tipBox.innerHTML = `<strong>6+6 부모육아휴직 적용:</strong> 생후 18개월 이내 자녀를 위해 부모가 함께 사용하면 6개월간 1인당 최대 <strong>2,000만 원</strong>(부부 합산 최대 4,000만 원)까지 받을 수 있습니다.`;
+      } else if (leaveType === 'single') {
+        tipBox.innerHTML = `<strong>한부모 특례 적용:</strong> 첫 3개월간 통상임금 100%(월 최대 300만 원)가 적용되어 일반 육아휴직보다 최대 150만 원을 더 받습니다.`;
+      } else {
+        tipBox.innerHTML = `<strong>추가 혜택 팁:</strong> 자녀가 생후 18개월 이내이고 배우자도 함께 육아휴직을 쓸 수 있다면 <strong>6+6 부모육아휴직제</strong>를 선택해 상한액을 최대 450만 원까지 끌어올려 보세요.`;
+      }
+
+      // 구간별 테이블 요약 생성
+      let rowsHtml = '';
+      if (leaveType === 'sixSix') {
+        for (let i = 0; i < Math.min(6, months); i++) {
+          const item = monthlyList[i];
+          rowsHtml += `<tr><td>${item.m}개월차</td><td>100%</td><td>${fmt(item.cap)}</td><td>${fmt(item.pay)}</td></tr>`;
+        }
+        if (months > 6) {
+          const item7 = monthlyList[6];
+          rowsHtml += `<tr><td>7~${months}개월차 (${months - 6}개월)</td><td>80%</td><td>${fmt(item7.cap)}</td><td>월 ${fmt(item7.pay)}</td></tr>`;
+        }
+      } else {
+        const end1 = Math.min(3, months);
+        rowsHtml += `<tr><td>1~${end1}개월차 (${end1}개월)</td><td>100%</td><td>${fmt(monthlyList[0].cap)}</td><td>월 ${fmt(monthlyList[0].pay)}</td></tr>`;
+        if (months > 3) {
+          const end2 = Math.min(6, months);
+          rowsHtml += `<tr><td>4~${end2}개월차 (${end2 - 3}개월)</td><td>100%</td><td>${fmt(monthlyList[3].cap)}</td><td>월 ${fmt(monthlyList[3].pay)}</td></tr>`;
+        }
+        if (months > 6) {
+          rowsHtml += `<tr><td>7~${months}개월차 (${months - 6}개월)</td><td>80%</td><td>${fmt(monthlyList[6].cap)}</td><td>월 ${fmt(monthlyList[6].pay)}</td></tr>`;
+        }
+      }
+      rowsHtml += `<tr class="total"><td colspan="3">${months}개월 총 합계 (비과세)</td><td style="color:var(--primary)">${fmt(total)}</td></tr>`;
+      document.getElementById('detailBody').innerHTML = rowsHtml;
+    }
+
+    ['wage', 'months'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
