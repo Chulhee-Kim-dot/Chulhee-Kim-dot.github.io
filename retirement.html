@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
-  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
-  <title>퇴직금 실수령액 & IRP 연금 수령 세금 감면(30~40%) 비교 계산기</title>
-  <meta name="description" content="퇴직금과 근속연수를 입력하면 일시금 수령 시 퇴직소득세와 IRP 연금 수령 시 30%~40% 세금 감면 절세액을 한 번에 비교해 드립니다." />
+  <title>은퇴 자금 & 노후 생활비 계산기 | 생활 금융 계산기</title>
+  <meta name="description" content="현재 나이, 목표 은퇴 시점, 월 저축액, 물가상승률과 예상 연금을 반영해 필요한 노후 자금과 과부족 금액을 시뮬레이션합니다." />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -15,10 +13,9 @@
       --sub: #6b7684;
       --primary: #3182f6;
       --primary-bg: #e8f3ff;
-      --green: #03b26c;
-      --green-bg: #e8faf0;
-      --red: #f04452;
       --border: #e5e8eb;
+      --ok: #03b26c;
+      --danger: #f04452;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,283 +23,251 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 16px 60px;
+      padding: 24px 16px 60px;
     }
-    .container { max-width: 640px; margin: 0 auto; }
+    .container { max-width: 680px; margin: 0 auto; }
     .top-nav { margin-bottom: 14px; }
     .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
     .top-nav a:hover { color: var(--primary); }
-    header { text-align: center; margin-bottom: 24px; }
-    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+
+    header { margin-bottom: 20px; }
+    header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
     header p { font-size: 14px; color: var(--sub); }
 
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px 20px; margin-bottom: 16px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-      border: 1px solid var(--border);
     }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 540px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-    .input-group { margin-bottom: 18px; }
-    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
-    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #333d4b; }
     .input-wrap {
       display: flex; align-items: center; border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+      border-radius: 10px; padding: 0 12px; background: #fff;
     }
     .input-wrap:focus-within { border-color: var(--primary); }
     .input-wrap input {
-      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
-      padding: 12px 0; color: var(--text); text-align: right;
+      width: 100%; border: none; outline: none; font-size: 15px; padding: 11px 0;
+      color: var(--text); background: transparent;
     }
-    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+    .unit { font-size: 13px; color: var(--sub); white-space: nowrap; margin-left: 8px; }
 
-    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .preset-btn {
-      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 4px;
     }
-    .preset-btn:hover { background: #e5e8eb; }
+    .btn:hover { background: #1b64da; }
 
-    .result-hero {
-      text-align: center; padding: 18px 12px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    .result-box { display: none; }
+    .highlight {
+      background: var(--primary-bg); border-radius: 12px; padding: 18px;
+      text-align: center; margin-bottom: 16px;
     }
-    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
-    .result-hero .value { font-size: 30px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
-    .result-hero .sub-val { font-size: 13px; color: #4e5968; }
+    .highlight .lbl { font-size: 13px; color: #1b64da; font-weight: 700; margin-bottom: 4px; }
+    .highlight .val { font-size: 26px; font-weight: 800; color: var(--text); }
+    .status { font-size: 13px; font-weight: 700; margin-top: 6px; }
+    .status.ok { color: var(--ok); }
+    .status.danger { color: var(--danger); }
 
-    .save-box {
-      padding: 14px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 1.6;
-      background: var(--green-bg); color: #027a48;
+    .rows { border-top: 1px solid var(--border); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 2px; border-bottom: 1px solid var(--border); font-size: 14px;
     }
+    .row .k { color: var(--sub); }
+    .row .v { font-weight: 700; color: var(--text); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
-    th { color: var(--sub); font-size: 12px; }
-    tr.highlight td { background: #f8fbff; font-weight: 700; }
-
-    .ad-slot {
-      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
-      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    .note { font-size: 12px; color: var(--sub); margin-top: 14px; line-height: 1.6; }
+    footer {
+      text-align: center; margin-top: 32px; font-size: 12px; color: #8b95a1;
     }
-
-    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
-    .faq p { font-size: 13px; color: var(--sub); }
-    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+    footer a { color: #6b7684; text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-nav">
-      <a href="/">← 전체 금융 계산기 목록으로</a>
-    </div>
-
+    <div class="top-nav"><a href="/">← 전체 금융 계산기 목록으로</a></div>
     <header>
-      <h1>퇴직금 실수령액 & IRP 절세 비교기</h1>
-      <p>일시금 수령과 IRP 연금 수령(30~40% 세금 감면)의 실수령액을 비교하세요</p>
+      <h1>은퇴 자금 & 노후 생활비 계산기</h1>
+      <p>목표 은퇴 시점의 예상 보유 자산과 물가를 반영한 필요 노후 자금을 비교합니다.</p>
     </header>
 
     <div class="card">
-      <div class="input-group">
-        <label for="retirePay">세전 퇴직금 총액</label>
-        <div class="input-wrap">
-          <input type="number" id="retirePay" value="10000" min="0" step="500" />
-          <span>만 원</span>
+      <div class="grid-3">
+        <div class="field">
+          <label for="curAge">현재 나이</label>
+          <div class="input-wrap">
+            <input type="number" id="curAge" value="45" min="20" max="80" />
+            <span class="unit">세</span>
+          </div>
         </div>
-        <div class="presets">
-          <button class="preset-btn" onclick="setVal('retirePay', 3000)">3천만</button>
-          <button class="preset-btn" onclick="setVal('retirePay', 5000)">5천만</button>
-          <button class="preset-btn" onclick="setVal('retirePay', 10000)">1억</button>
-          <button class="preset-btn" onclick="setVal('retirePay', 20000)">2억</button>
-          <button class="preset-btn" onclick="setVal('retirePay', 30000)">3억</button>
+        <div class="field">
+          <label for="retAge">목표 은퇴 나이</label>
+          <div class="input-wrap">
+            <input type="number" id="retAge" value="65" min="30" max="90" />
+            <span class="unit">세</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lifeAge">기대 수명</label>
+          <div class="input-wrap">
+            <input type="number" id="lifeAge" value="90" min="60" max="110" />
+            <span class="unit">세</span>
+          </div>
         </div>
       </div>
 
-      <div class="input-group" style="margin-bottom:0;">
-        <label for="years">근속연수 (1년 미만 기간은 1년으로 올림)</label>
-        <span class="hint">근속연수가 길수록 공제 금액이 커져 퇴직소득세가 크게 줄어듭니다.</span>
-        <div class="input-wrap">
-          <input type="number" id="years" value="10" min="1" max="50" step="1" />
-          <span>년</span>
+      <div class="grid-2">
+        <div class="field">
+          <label for="curAsset">현재 은퇴 준비 자산</label>
+          <div class="input-wrap">
+            <input type="number" id="curAsset" value="10000" min="0" />
+            <span class="unit">만원</span>
+          </div>
         </div>
-        <div class="presets">
-          <button class="preset-btn" onclick="setVal('years', 5)">5년</button>
-          <button class="preset-btn" onclick="setVal('years', 10)">10년</button>
-          <button class="preset-btn" onclick="setVal('years', 15)">15년</button>
-          <button class="preset-btn" onclick="setVal('years', 20)">20년</button>
-          <button class="preset-btn" onclick="setVal('years', 25)">25년</button>
+        <div class="field">
+          <label for="monthlySave">월 추가 저축·투자액</label>
+          <div class="input-wrap">
+            <input type="number" id="monthlySave" value="100" min="0" />
+            <span class="unit">만원</span>
+          </div>
         </div>
       </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="targetMonthly">희망 월 생활비 (현재 가치)</label>
+          <div class="input-wrap">
+            <input type="number" id="targetMonthly" value="300" min="1" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pensionMonthly">예상 월 연금 수령액 (국민·퇴직)</label>
+          <div class="input-wrap">
+            <input type="number" id="pensionMonthly" value="120" min="0" />
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="preReturn">은퇴 전 예상 연 수익률</label>
+          <div class="input-wrap">
+            <input type="number" id="preReturn" value="5.0" step="0.1" min="0" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inflation">예상 연 물가상승률</label>
+          <div class="input-wrap">
+            <input type="number" id="inflation" value="2.5" step="0.1" min="0" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calc()">은퇴 자금 시뮬레이션</button>
     </div>
 
-    <div class="card">
-      <div class="result-hero">
-        <div class="label">일시금 수령 시 예상 실수령액</div>
-        <div class="value" id="lumpNet">0원</div>
-        <div class="sub-val" id="lumpTaxSub">퇴직소득세(지방세 포함) 0원 차감</div>
+    <div class="card result-box" id="resultBox">
+      <div class="highlight">
+        <div class="lbl">은퇴 시점 예상 과부족 자금</div>
+        <div class="val" id="gapVal">-</div>
+        <div class="status" id="gapStatus">-</div>
       </div>
 
-      <div class="save-box" id="saveBox"></div>
-    </div>
+      <div class="rows">
+        <div class="row"><span class="k">은퇴까지 남은 기간 / 노후 기간</span><span class="v" id="periodInfo">-</span></div>
+        <div class="row"><span class="k">은퇴 시점 예상 보유 자산</span><span class="v" id="preparedVal">-</span></div>
+        <div class="row"><span class="k">은퇴 시점 필요 노후 자금 (물가 반영)</span><span class="v" id="neededVal">-</span></div>
+        <div class="row"><span class="k">은퇴 첫 해 월 필요 추가 생활비</span><span class="v" id="futureMonthlyVal">-</span></div>
+      </div>
 
-    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
-
-    <div class="card">
-      <div class="card-title">수령 방식별 세금 및 실수령액 비교</div>
-      <table>
-        <thead>
-          <tr>
-            <th>수령 방식</th>
-            <th>예상 세금</th>
-            <th>실수령액</th>
-            <th>절세액</th>
-          </tr>
-        </thead>
-        <tbody id="compareBody"></tbody>
-      </table>
       <p class="note">
-        * 2023년 개정된 근속연수공제(5년 이하 100만~20년 초과 300만 원) 및 지방소득세(10%)가 모두 반영된 계산입니다.<br />
-        * IRP 연금 수령 시 만 55세 이후 연금수령한도 내에서 인출하면 1~10년 차는 퇴직소득세의 30%, 11년 차 이후 수령분은 40%가 감면됩니다.
+        * 은퇴 후 자산 운용 수익률은 물가상승률과 동일하게 방어된다는 가정 하에 계산했습니다.<br />
+        * 국민연금·퇴직연금 외에 주택연금이나 배당 소득이 있다면 필요 자금은 더 줄어듭니다.
       </p>
     </div>
 
-    <div class="card faq">
-      <div class="card-title">자주 묻는 핵심 기준</div>
-      <h3>1. 퇴직금은 무조건 IRP 계좌로 받아야 하나요?</h3>
-      <p>만 55세 미만 퇴직자이면서 퇴직금이 300만 원을 초과하는 경우, 법적으로 IRP 계좌로 의무 이전됩니다. 다만 IRP로 받은 뒤 원한다면 해지해서 일시금으로 찾을 수 있습니다(이때 일시금 퇴직소득세 부과).</p>
-      <h3>2. IRP에서 연금으로 받으면 건강보험료가 오르나요?</h3>
-      <p>아니요. 퇴직금(퇴직소득)을 IRP에서 연금으로 수령하는 금액은 국민연금 같은 공적연금이 아니라 <strong>사적연금</strong>에 해당하므로 건강보험료 산정 소득에 포함되지 않습니다.</p>
-    </div>
+    <footer>
+      본 계산기는 모의 계산 참고용입니다. · <a href="/privacy.html">개인정보처리방침</a>
+    </footer>
   </div>
 
   <script>
-    function fmt(n) {
-      return Math.round(n).toLocaleString('ko-KR') + '원';
+    function fmtEok(manwon) {
+      const sign = manwon < 0 ? '-' : '';
+      const abs = Math.round(Math.abs(manwon));
+      const eok = Math.floor(abs / 10000);
+      const rest = abs % 10000;
+      if (eok > 0 && rest > 0) return `${sign}${eok}억 ${rest.toLocaleString('ko-KR')}만원`;
+      if (eok > 0) return `${sign}${eok}억원`;
+      return `${sign}${rest.toLocaleString('ko-KR')}만원`;
     }
 
-    function setVal(id, val) {
-      document.getElementById(id).value = val;
-      calculate();
+    function calc() {
+      const curAge = parseInt(document.getElementById('curAge').value, 10) || 0;
+      const retAge = parseInt(document.getElementById('retAge').value, 10) || 0;
+      const lifeAge = parseInt(document.getElementById('lifeAge').value, 10) || 0;
+      const curAsset = parseFloat(document.getElementById('curAsset').value) || 0;
+      const monthlySave = parseFloat(document.getElementById('monthlySave').value) || 0;
+      const targetMonthly = parseFloat(document.getElementById('targetMonthly').value) || 0;
+      const pensionMonthly = parseFloat(document.getElementById('pensionMonthly').value) || 0;
+      const preReturn = (parseFloat(document.getElementById('preReturn').value) || 0) / 100;
+      const inflation = (parseFloat(document.getElementById('inflation').value) || 0) / 100;
+
+      if (retAge <= curAge || lifeAge <= retAge) {
+        alert('나이는 현재 나이 < 목표 은퇴 나이 < 기대 수명 순서로 입력해 주세요.');
+        return;
+      }
+
+      const yearsToRetire = retAge - curAge;
+      const retireYears = lifeAge - retAge;
+
+      // 은퇴 시점 예상 보유 자산 (만원)
+      const fvAsset = curAsset * Math.pow(1 + preReturn, yearsToRetire);
+      const rMonth = preReturn / 12;
+      const nMonth = yearsToRetire * 12;
+      const fvSave = rMonth === 0
+        ? monthlySave * nMonth
+        : monthlySave * ((Math.pow(1 + rMonth, nMonth) - 1) / rMonth);
+      const prepared = fvAsset + fvSave;
+
+      // 은퇴 시점 필요 노후 자금 (만원, 물가 반영)
+      const netMonthlyToday = Math.max(0, targetMonthly - pensionMonthly);
+      const futureMonthlyNeed = netMonthlyToday * Math.pow(1 + inflation, yearsToRetire);
+      const needed = futureMonthlyNeed * 12 * retireYears;
+
+      const gap = prepared - needed;
+
+      document.getElementById('periodInfo').textContent = `${yearsToRetire}년 준비 / ${retireYears}년 노후`;
+      document.getElementById('preparedVal').textContent = fmtEok(prepared);
+      document.getElementById('neededVal').textContent = fmtEok(needed);
+      document.getElementById('futureMonthlyVal').textContent = Math.round(futureMonthlyNeed).toLocaleString('ko-KR') + '만원 / 월';
+
+      const gapVal = document.getElementById('gapVal');
+      const gapStatus = document.getElementById('gapStatus');
+      if (gap >= 0) {
+        gapVal.textContent = '+' + fmtEok(gap);
+        gapStatus.className = 'status ok';
+        gapStatus.textContent = '목표 은퇴 자금을 충족하고 여유가 있습니다.';
+      } else {
+        gapVal.textContent = fmtEok(gap);
+        gapStatus.className = 'status danger';
+        gapStatus.textContent = '목표 대비 자금이 부족합니다. 월 저축액이나 은퇴 시점을 조정해 보세요.';
+      }
+
+      document.getElementById('resultBox').style.display = 'block';
     }
 
-    function calcRetirementTax(pay, years) {
-      if (pay <= 0 || years <= 0) return 0;
-
-      // 1. 근속연수공제 (2023 개정 기준)
-      let serviceDed = 0;
-      if (years <= 5) {
-        serviceDed = years * 1000000;
-      } else if (years <= 10) {
-        serviceDed = 5000000 + (years - 5) * 2000000;
-      } else if (years <= 20) {
-        serviceDed = 15000000 + (years - 10) * 2500000;
-      } else {
-        serviceDed = 40000000 + (years - 20) * 3000000;
-      }
-
-      // 2. 환산급여
-      const afterService = Math.max(0, pay - serviceDed);
-      const convPay = (afterService * 12) / years;
-
-      // 3. 환산급여공제
-      let convDed = 0;
-      if (convPay <= 8000000) {
-        convDed = convPay;
-      } else if (convPay <= 70000000) {
-        convDed = 8000000 + (convPay - 8000000) * 0.6;
-      } else if (convPay <= 100000000) {
-        convDed = 45200000 + (convPay - 70000000) * 0.55;
-      } else if (convPay <= 300000000) {
-        convDed = 61700000 + (convPay - 100000000) * 0.45;
-      } else {
-        convDed = 151700000 + (convPay - 300000000) * 0.35;
-      }
-
-      // 4. 과세표준
-      const taxBase = Math.max(0, convPay - convDed);
-
-      // 5. 환산산출세액 (기본세율)
-      let convTax = 0;
-      if (taxBase <= 14000000) {
-        convTax = taxBase * 0.06;
-      } else if (taxBase <= 50000000) {
-        convTax = taxBase * 0.15 - 1260000;
-      } else if (taxBase <= 88000000) {
-        convTax = taxBase * 0.24 - 5760000;
-      } else if (taxBase <= 150000000) {
-        convTax = taxBase * 0.35 - 15440000;
-      } else if (taxBase <= 300000000) {
-        convTax = taxBase * 0.38 - 19940000;
-      } else if (taxBase <= 500000000) {
-        convTax = taxBase * 0.40 - 25940000;
-      } else if (taxBase <= 1000000000) {
-        convTax = taxBase * 0.42 - 35940000;
-      } else {
-        convTax = taxBase * 0.45 - 65940000;
-      }
-
-      // 6. 산출세액 + 지방소득세(10%)
-      const incomeTax = (convTax * years) / 12;
-      const totalTax = incomeTax * 1.1;
-      return Math.max(0, totalTax);
-    }
-
-    function calculate() {
-      const pay = (parseFloat(document.getElementById('retirePay').value) || 0) * 10000;
-      const years = Math.max(1, parseInt(document.getElementById('years').value, 10) || 1);
-
-      const lumpTax = calcRetirementTax(pay, years);
-      const lumpNet = Math.max(0, pay - lumpTax);
-
-      const irp30Tax = lumpTax * 0.7;
-      const irp30Net = Math.max(0, pay - irp30Tax);
-      const save30 = lumpTax - irp30Tax;
-
-      const irp40Tax = lumpTax * 0.6;
-      const irp40Net = Math.max(0, pay - irp40Tax);
-      const save40 = lumpTax - irp40Tax;
-
-      document.getElementById('lumpNet').textContent = fmt(lumpNet);
-      document.getElementById('lumpTaxSub').textContent =
-        `퇴직소득세(지방세 포함) ${fmt(lumpTax)} 차감 (실효세율 ${pay > 0 ? ((lumpTax / pay) * 100).toFixed(2) : '0.00'}%)`;
-
-      const saveBox = document.getElementById('saveBox');
-      if (lumpTax === 0) {
-        saveBox.innerHTML = '<strong>퇴직소득세 0원 구간!</strong> 근속연수공제 범위 내이므로 일시금으로 받아도 세금이 없습니다.';
-      } else {
-        saveBox.innerHTML = `<strong>IRP 연금 수령 시 최대 ${fmt(save30)} ~ ${fmt(save40)} 절세!</strong><br />일시금 대신 IRP에서 연금으로 나누어 받으면 퇴직소득세의 30%(11년 차 이후 40%)를 아낄 수 있습니다.`;
-      }
-
-      document.getElementById('compareBody').innerHTML = `
-        <tr>
-          <td>일시금 수령</td>
-          <td style="color:var(--red)">${fmt(lumpTax)}</td>
-          <td>${fmt(lumpNet)}</td>
-          <td>-</td>
-        </tr>
-        <tr class="highlight">
-          <td>IRP 연금 (30% 감면)</td>
-          <td>${fmt(irp30Tax)}</td>
-          <td>${fmt(irp30Net)}</td>
-          <td style="color:var(--green)">+${fmt(save30)}</td>
-        </tr>
-        <tr>
-          <td>IRP 11년차 이후 (40% 감면)</td>
-          <td>${fmt(irp40Tax)}</td>
-          <td>${fmt(irp40Net)}</td>
-          <td style="color:var(--primary)">+${fmt(save40)}</td>
-        </tr>
-      `;
-    }
-
-    ['retirePay', 'years'].forEach(id => {
-      document.getElementById(id).addEventListener('input', calculate);
-    });
-    calculate();
+    calc();
   </script>
 </body>
 </html>
