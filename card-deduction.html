@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>신용카드·체크카드 소득공제 황금비율 계산기 (연봉 25% 기준)</title>
+  <meta name="description" content="총급여와 신용카드·체크카드·현금영수증 사용액을 입력하면 연봉 25% 공제 문턱을 기준으로 예상 소득공제액과 최적의 카드 사용 황금비율을 바로 계산해 드립니다." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --yellow-bg: #fef3c7;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .golden-box {
+      background: var(--primary-bg); color: #1b64da; border-radius: 12px; padding: 14px;
+      font-size: 13px; line-height: 1.6; font-weight: 500;
+    }
+    .golden-box strong { color: #0f4c81; }
+    .golden-box.warn { background: var(--yellow-bg); color: #92400e; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>카드 소득공제 황금비율 계산기</h1>
+      <p>총급여 25% 기준 신용카드·체크카드 최적 비율과 예상 공제액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="salary">연간 총급여 (세전 연봉 - 비과세액)</label>
+        <span class="hint">총급여의 25%를 초과해 사용한 금액부터 소득공제가 시작됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="salary" value="5000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('salary', 3500)">3,500만</button>
+          <button class="preset-btn" onclick="setVal('salary', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('salary', 7000)">7,000만</button>
+          <button class="preset-btn" onclick="setVal('salary', 9000)">9,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="creditAmt">연간 신용카드 사용액 (공제율 15%)</label>
+        <div class="input-wrap">
+          <input type="number" id="creditAmt" value="1500" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="debitAmt">연간 체크카드 · 현금영수증 사용액 (공제율 30%)</label>
+        <div class="input-wrap">
+          <input type="number" id="debitAmt" value="800" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="extraAmt">전통시장 · 대중교통 사용액 (공제율 40%, 추가 한도 대상)</label>
+        <div class="input-wrap">
+          <input type="number" id="extraAmt" value="100" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 최종 카드 소득공제액</div>
+        <div class="value" id="finalDed">0원</div>
+        <div class="sub-val" id="heroSub">기본 한도 300만 원 · 공제 문턱(25%) 1,250만 원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">최저사용금액 (연봉 25%)</div>
+          <div class="s-val" id="thresholdBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">남은 기본 공제 한도</div>
+          <div class="s-val green" id="remainLimitBox">0원</div>
+        </div>
+      </div>
+
+      <div class="golden-box" id="goldenBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">소득공제 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 기본 공제 한도는 총급여 7,000만 원 이하 <strong>300만 원</strong>, 7,000만 원 초과 <strong>250만 원</strong>입니다.<br />
+        * 전통시장·대중교통·도서공연 등은 기본 한도를 초과하더라도 총급여 7,000만 원 이하 최대 300만 원(초과 시 200만 원)까지 추가 공제됩니다.<br />
+        * 실제 환급액은 위 소득공제액에 본인의 종합소득세 과세표준 구간 세율(6%~45%)을 곱한 금액만큼 줄어듭니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 왜 연봉의 25%까지는 신용카드를 쓰는 게 유리한가요?</h3>
+      <p>세법상 최저사용금액(연봉 25%)은 공제율이 낮은 <strong>신용카드 사용분부터 먼저 차감</strong>됩니다. 어차피 공제를 못 받는 25% 구간은 포인트·할인 혜택이 큰 신용카드로 채우고, 25%를 넘긴 시점부터 공제율이 2배(30%)인 체크카드·현금영수증을 쓰는 것이 가장 효율적입니다.</p>
+      <h3>2. 카드 소득공제에서 제외되는 항목은 무엇인가요?</h3>
+      <p>아파트 관리비, 공과금, 세금, 보험료, 통신비, 해외 결제액, 신차 구입비(중고차는 10% 인정), 상품권 구매액 등은 카드로 결제하더라도 소득공제 대상에서 제외됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const salary = (parseFloat(document.getElementById('salary').value) || 0) * 10000;
+      const credit = (parseFloat(document.getElementById('creditAmt').value) || 0) * 10000;
+      const debit = (parseFloat(document.getElementById('debitAmt').value) || 0) * 10000;
+      const extra = (parseFloat(document.getElementById('extraAmt').value) || 0) * 10000;
+
+      const threshold = salary * 0.25;
+      const totalSpent = credit + debit + extra;
+
+      const baseLimit = salary <= 70000000 ? 3000000 : 2500000;
+      const extraLimit = salary <= 70000000 ? 3000000 : 2000000;
+
+      // 최저사용금액(25%)은 공제율 낮은 순(신용 -> 체크 -> 전통시장/대중교통)으로 차감
+      let remThreshold = threshold;
+      const usedCredit = Math.max(0, credit - remThreshold);
+      remThreshold = Math.max(0, remThreshold - credit);
+
+      const usedDebit = Math.max(0, debit - remThreshold);
+      remThreshold = Math.max(0, remThreshold - debit);
+
+      const usedExtra = Math.max(0, extra - remThreshold);
+
+      const rawBaseDed = usedCredit * 0.15 + usedDebit * 0.30;
+      const rawExtraDed = usedExtra * 0.40;
+
+      const appliedBase = Math.min(rawBaseDed, baseLimit);
+      const overflowBase = Math.max(0, rawBaseDed - baseLimit);
+      // 추가공제는 기본한도 초과분과 별개로 추가한도 내에서 적용
+      const appliedExtra = Math.min(rawExtraDed, extraLimit);
+      const totalDed = Math.min(appliedBase + appliedExtra, baseLimit + extraLimit);
+
+      const remainBaseLimit = Math.max(0, baseLimit - appliedBase);
+
+      document.getElementById('finalDed').textContent = fmt(totalDed);
+      document.getElementById('heroSub').textContent =
+        `기본 한도 ${fmt(baseLimit)} · 추가 한도 최대 ${fmt(extraLimit)}`;
+      document.getElementById('thresholdBox').textContent = fmt(threshold);
+      document.getElementById('remainLimitBox').textContent = fmt(remainBaseLimit);
+
+      const goldenBox = document.getElementById('goldenBox');
+      const optimalDebitForMax = Math.round(baseLimit / 0.30);
+
+      if (totalSpent <= threshold) {
+        const needMore = threshold - totalSpent;
+        goldenBox.className = 'golden-box warn';
+        goldenBox.innerHTML = `<strong>아직 공제 문턱(25%) 미만입니다.</strong><br />총 <strong>${fmt(needMore)}</strong>을 더 사용해야 소득공제가 시작됩니다. 문턱까지는 혜택 좋은 신용카드를 쓰세요.`;
+      } else if (remainBaseLimit > 0) {
+        const needDebit = Math.round(remainBaseLimit / 0.30);
+        goldenBox.className = 'golden-box';
+        goldenBox.innerHTML = `<strong>황금비율 가이드:</strong> 연봉 25%(<strong>${fmt(threshold)}</strong>)까지는 신용카드, 초과분은 체크카드·현금영수증 <strong>${fmt(optimalDebitForMax)}</strong> 사용 시 기본 한도가 꽉 찹니다.<br />현재 체크카드·현금영수증을 <strong>${fmt(needDebit)}</strong> 더 쓰면 기본 한도를 100% 채울 수 있습니다.`;
+      } else {
+        goldenBox.className = 'golden-box';
+        goldenBox.innerHTML = `<strong>기본 공제 한도(${fmt(baseLimit)})를 100% 채웠습니다!</strong><br />이제부터는 추가 공제 항목(전통시장·대중교통)을 이용하거나, 포인트·할인 혜택이 가장 큰 신용카드를 쓰시는 게 유리합니다.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>총 카드·현금영수증 사용액</td><td>${fmt(totalSpent)}</td></tr>
+        <tr><td>최저사용금액 (총급여 25%)</td><td>- ${fmt(threshold)}</td></tr>
+        <tr><td>신용카드 공제액 (초과분 15%)</td><td>${fmt(usedCredit * 0.15)}</td></tr>
+        <tr><td>체크·현금영수증 공제액 (초과분 30%)</td><td>${fmt(usedDebit * 0.30)}</td></tr>
+        <tr><td>기본 공제 적용액 (한도 ${fmt(baseLimit)})</td><td>${fmt(appliedBase)}</td></tr>
+        <tr><td>전통시장·대중교통 추가 공제 (40%)</td><td>+ ${fmt(appliedExtra)}</td></tr>
+        <tr class="total"><td>최종 예상 소득공제액</td><td style="color:var(--primary)">${fmt(totalDed)}</td></tr>
+      `;
+    }
+
+    ['salary', 'creditAmt', 'debitAmt', 'extraAmt'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
