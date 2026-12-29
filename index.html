@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
   <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
-  <title>재테크·금융 계산기 모음</title>
-  <meta name="description" content="월배당·커버드콜 ETF 세후 실수령액, 금융소득종합과세 안전선 등 실생활에 꼭 필요한 금융 계산기 모음입니다." />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>필수 금융·절세·부동산 계산기 모음 (10종)</title>
+  <meta name="description" content="월배당 ETF, 해외주식 양도세, 연금저축·IRP, ISA, 건보료 피부양자, 퇴직금, 전월세 전환율, 증여세, 스트레스 DSR까지 꼭 필요한 10가지 금융 계산기를 무료로 이용해 보세요." />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -14,6 +14,7 @@
       --text: #191f28;
       --sub: #6b7684;
       --primary: #3182f6;
+      --primary-bg: #e8f3ff;
       --border: #e5e8eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,53 +23,127 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 40px 16px;
+      padding: 28px 16px 60px;
     }
-    .container { max-width: 600px; margin: 0 auto; }
+    .container { max-width: 720px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 32px; }
-    header h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
     header p { font-size: 14px; color: var(--sub); }
+
+    .section-title {
+      font-size: 15px; font-weight: 700; color: #333d4b;
+      margin: 26px 0 12px 4px; display: flex; align-items: center; gap: 6px;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
     .tool-card {
-      display: block;
-      text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-      transition: transform 0.15s, border-color 0.15s;
+      display: block; text-decoration: none; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.15s, border-color 0.15s;
     }
     .tool-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
+      transform: translateY(-2px); border-color: var(--primary);
     }
-    .badge {
-      display: inline-block;
-      background: #e8f3ff;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 10px;
+    .tool-badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      color: var(--primary); background: var(--primary-bg);
+      padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
     }
-    .tool-card h2 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .tool-card p { font-size: 14px; color: var(--sub); }
+    .tool-card h2 {
+      font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; letter-spacing: -0.3px;
+    }
+    .tool-card p {
+      font-size: 13px; color: var(--sub); line-height: 1.45;
+    }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin: 24px 0; background: #fff;
+    }
+    footer {
+      text-align: center; font-size: 12px; color: #8b95a1; margin-top: 40px; line-height: 1.6;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>재테크·금융 계산기 모음</h1>
-      <p>복잡한 세금과 실수령액을 10초 만에 확인하세요</p>
+      <h1>필수 금융·절세·부동산 계산기</h1>
+      <p>복잡한 세금과 한도, 로그인 없이 10초 만에 바로 계산해 보세요</p>
     </header>
 
-    <a class="tool-card" href="https://chulhee-kim-dot.github.io/etf-calc/">
-      <span class="badge">배당 · 절세</span>
-      <h2>월배당·커버드콜 ETF 실수령액 계산기</h2>
-      <p>일반·ISA·연금계좌별 세후 월 배당금과 금융소득종합과세(2,000만 원) 안전선 비교</p>
-    </a>
+    <div class="section-title">📈 투자 · 연금 · 절세</div>
+    <div class="grid">
+      <a class="tool-card" href="/etf-calc/">
+        <span class="tool-badge">인기</span>
+        <h2>월배당·커버드콜 ETF 계산기</h2>
+        <p>세후 월 실수령액과 금융소득종합과세(2,000만 원) 안전선 체크</p>
+      </a>
+      <a class="tool-card" href="/us-tax.html">
+        <span class="tool-badge">해외주식</span>
+        <h2>해외주식 양도세 & 손익통산</h2>
+        <p>250만 원 공제, 22% 세액 계산 및 연말 손실 매도 절세 시뮬레이션</p>
+      </a>
+      <a class="tool-card" href="/pension.html">
+        <span class="tool-badge">연말정산</span>
+        <h2>연금저축·IRP 환급액 계산기</h2>
+        <p>총급여별 16.5%·13.2% 세액공제 환급액 및 남은 한도 확인</p>
+      </a>
+      <a class="tool-card" href="/isa.html">
+        <span class="tool-badge">절세계좌</span>
+        <h2>ISA 만기 절세 & 연금 전환</h2>
+        <p>일반형·서민형 절세액과 만기 자금 연금 전환 추가 공제(300만) 계산</p>
+      </a>
+    </div>
+
+    <div class="section-title">🏥 건강보험료 · 은퇴 준비</div>
+    <div class="grid">
+      <a class="tool-card" href="/health-check.html">
+        <span class="tool-badge">필수 체크</span>
+        <h2>건보료 피부양자 탈락 체커</h2>
+        <p>합산 소득 2,000만 원, 사업소득, 재산 과세표준 기준 자가진단</p>
+      </a>
+      <a class="tool-card" href="/health-compare.html">
+        <span class="tool-badge">퇴사·은퇴</span>
+        <h2>지역 건보료 vs 임의계속가입</h2>
+        <p>퇴사 후 지역가입자 전환과 임의계속가입 중 더 저렴한 선택 비교</p>
+      </a>
+      <a class="tool-card" href="/retirement.html">
+        <span class="tool-badge">퇴직금</span>
+        <h2>퇴직금 실수령액 & IRP 절세</h2>
+        <p>일시금 퇴직소득세와 IRP 연금 수령(30~40% 감면) 실수령액 비교</p>
+      </a>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="section-title">🏠 부동산 · 증여 · 대출</div>
+    <div class="grid">
+      <a class="tool-card" href="/rent.html">
+        <span class="tool-badge">임대차</span>
+        <h2>전월세 전환율 & 5% 상한</h2>
+        <p>보증금↔월세 적정 금액 환산 및 계약갱신청구권 5% 상한 체크</p>
+      </a>
+      <a class="tool-card" href="/gift-tax.html">
+        <span class="tool-badge">증여</span>
+        <h2>가족·혼인 증여세 계산기</h2>
+        <p>10년 비과세 한도, 혼인·출산 1억 추가 공제 및 자진신고 3% 공제</p>
+      </a>
+      <a class="tool-card" href="/dsr.html">
+        <span class="tool-badge">대출</span>
+        <h2>스트레스 DSR 대출 한도</h2>
+        <p>연소득과 스트레스 가산금리를 반영한 최대 대출 한도 및 월 상환액</p>
+      </a>
+    </div>
+
+    <footer>
+      본 사이트의 모든 계산 결과는 현행 세법 및 금융 기준에 따른 참고용 추정치입니다.<br />
+      정확한 세액 및 한도는 국세청(홈택스), 국민건강보험공단, 거래 금융기관을 통해 최종 확인하시기 바랍니다.
+    </footer>
   </div>
 </body>
 </html>
