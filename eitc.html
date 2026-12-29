@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>근로장려금·자녀장려금 계산기 (가구별 자격·예상 지급액)</title>
+  <meta name="description" content="가구 유형, 연간 총소득, 재산 합계, 부양자녀 수를 입력해 근로장려금·자녀장려금 수급 자격과 예상 지급액을 10초 만에 확인해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --yellow-bg: #fef3c7;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; border-radius: 14px; margin-bottom: 16px;
+      background: var(--green-bg);
+    }
+    .result-hero.warn { background: var(--yellow-bg); }
+    .result-hero .label { font-size: 13px; color: #4e5968; font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: #027a48; margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero.warn .value { color: #92400e; font-size: 24px; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>근로·자녀장려금 계산기</h1>
+      <p>가구 유형·총소득·재산 기준을 반영해 예상 수급 가능 여부와 금액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>가구 유형</label>
+        <div class="tabs" id="hhTabs">
+          <button class="tab-btn active" data-type="single" onclick="setHh('single')">단독가구<br><strong>상한 2,200만</strong></button>
+          <button class="tab-btn" data-type="singleIncome" onclick="setHh('singleIncome')">홑벌이가구<br><strong>상한 3,200만</strong></button>
+          <button class="tab-btn" data-type="doubleIncome" onclick="setHh('doubleIncome')">맞벌이가구<br><strong>상한 4,400만</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="totalIncome">가구 연간 총소득 (근로·사업·기타소득 합계)</label>
+        <div class="input-wrap">
+          <input type="number" id="totalIncome" value="2400" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('totalIncome', 1200)">1,200만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 2000)">2,000만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('totalIncome', 4200)">4,200만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="assets">가구원 재산 합계 (주택·토지·예금 등, 부채 미차감)</label>
+        <span class="hint">재산 합계가 1억 7,000만 원을 넘으면 50% 감액되고, 2억 4,000만 원 이상이면 제외됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="assets" value="12000" min="0" step="1000" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="children">18세 미만 부양자녀 수 (자녀장려금 대상)</label>
+        <div class="input-wrap">
+          <input type="number" id="children" value="1" min="0" max="10" step="1" />
+          <span>명</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero" id="resultHero">
+        <div class="label" id="heroLabel">예상 합산 장려금 (근로 + 자녀)</div>
+        <div class="value" id="totalGrant">0원</div>
+        <div class="sub-val" id="heroSub">수급 자격 충족</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">근로장려금 (예상)</div>
+          <div class="s-val" id="eitcBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">자녀장려금 (예상)</div>
+          <div class="s-val" id="ctcBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">산출 내역 및 자격 체크</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 가구 총소득 기준은 단독 2,200만 원, 홑벌이 3,200만 원, 맞벌이(총급여액 등 기준 상향 반영) 4,400만 원 미만 기준 모의 계산입니다.<br />
+        * 실제 지급액은 국세청 홈택스 소득자료 확정 및 반기·정기 신청 시점에 따라 달라질 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 재산이 1억 7,000만 원을 넘으면 무조건 못 받나요?</h3>
+      <p>아니요. 1억 7,000만 원 이상~2억 4,000만 원 미만이면 장려금의 <strong>50%</strong>가 감액되어 지급되며, 2억 4,000만 원 이상일 때 대상에서 제외됩니다.</p>
+      <h3>2. 반기신청과 정기신청의 차이는 무엇인가요?</h3>
+      <p>근로소득만 있는 가구는 상·하반기 <strong>반기신청</strong>으로 연간 산정액의 35%씩 먼저 받을 수 있고, 사업·종교인 소득이 섞여 있거나 놓친 경우에는 5월 <strong>정기신청</strong>으로 한 번에 정산합니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let hhType = 'single';
+
+    const incomeLimits = {
+      single: 22000000,
+      singleIncome: 32000000,
+      doubleIncome: 44000000
+    };
+
+    const maxEitc = {
+      single: 1650000,
+      singleIncome: 2850000,
+      doubleIncome: 3300000
+    };
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setHh(type) {
+      hhType = type;
+      document.querySelectorAll('#hhTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      calculate();
+    }
+
+    function calcRatioGrant(income, limit, maxVal) {
+      if (income <= 0 || income >= limit) return 0;
+      const peakStart = limit * 0.25;
+      const peakEnd = limit * 0.55;
+      if (income <= peakStart) {
+        return maxVal * (income / peakStart);
+      }
+      if (income <= peakEnd) {
+        return maxVal;
+      }
+      const remRatio = Math.max(0.08, (limit - income) / (limit - peakEnd));
+      return maxVal * remRatio;
+    }
+
+    function calculate() {
+      const income = (parseFloat(document.getElementById('totalIncome').value) || 0) * 10000;
+      const assets = (parseFloat(document.getElementById('assets').value) || 0) * 10000;
+      const children = Math.max(0, parseInt(document.getElementById('children').value, 10) || 0);
+
+      const incLimit = incomeLimits[hhType];
+      const hero = document.getElementById('resultHero');
+      const tipBox = document.getElementById('tipBox');
+
+      let assetFactor = 1;
+      let assetStatus = '감액 없음 (1.7억 미만)';
+      if (assets >= 240000000) {
+        assetFactor = 0;
+        assetStatus = '재산 기준 초과 (2.4억 이상)';
+      } else if (assets >= 170000000) {
+        assetFactor = 0.5;
+        assetStatus = '50% 감액 적용 (1.7억~2.4억)';
+      }
+
+      const incomeOk = income < incLimit;
+      const rawEitc = incomeOk ? calcRatioGrant(income, incLimit, maxEitc[hhType]) : 0;
+      const eitc = rawEitc * assetFactor;
+
+      const ctcLimit = 70000000;
+      const rawCtc = (children > 0 && income < ctcLimit)
+        ? calcRatioGrant(income, ctcLimit, children * 1000000)
+        : 0;
+      const ctc = rawCtc * assetFactor;
+
+      const total = eitc + ctc;
+
+      document.getElementById('eitcBox').textContent = fmt(eitc);
+      document.getElementById('ctcBox').textContent = fmt(ctc);
+
+      if (total > 0) {
+        hero.className = 'result-hero';
+        document.getElementById('heroLabel').textContent = '예상 합산 장려금 (근로 + 자녀)';
+        document.getElementById('totalGrant').textContent = fmt(total);
+        document.getElementById('heroSub').textContent = assetStatus;
+        tipBox.innerHTML = `<strong>신청 팁:</strong> 정기신청 기간(5월)을 놓치면 <strong>5% 감액</strong>되므로 기한 내 홈택스·손택스에서 신청하세요.`;
+      } else {
+        hero.className = 'result-hero warn';
+        document.getElementById('heroLabel').textContent = '수급 요건 미충족 (예상 0원)';
+        document.getElementById('totalGrant').textContent = '대상 아님';
+        document.getElementById('heroSub').textContent = !incomeOk ? '소득 상한 초과' : assetStatus;
+        tipBox.innerHTML = '소득·재산 기준을 초과했더라도 기한후신청·이의신청 대상 여부를 홈택스에서 한 번 더 확인해 보세요.';
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>가구 소득 상한 기준</td><td>${fmt(incLimit)}</td></tr>
+        <tr><td>재산 판정</td><td>${assetStatus}</td></tr>
+        <tr><td>근로장려금 예상액</td><td>${fmt(eitc)}</td></tr>
+        <tr><td>자녀장려금 예상액 (${children}명)</td><td>${fmt(ctc)}</td></tr>
+        <tr class="total"><td>합산 예상 지급액</td><td style="color:var(--green)">${fmt(total)}</td></tr>
+      `;
+    }
+
+    ['totalIncome', 'assets', 'children'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
