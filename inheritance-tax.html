@@ -3,371 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
-  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
-  <title>상속세 계산기 (배우자·일괄공제 10억·동거주택 6억·금융재산공제)</title>
-  <meta name="description" content="총 상속재산, 채무·장례비, 배우자 공제(5억~30억), 10년 이상 동거주택 상속공제(최대 6억), 순금융재산을 입력해 예상 상속세와 자진신고 세액공제(3%) 후 최종 납부세액을 계산해 보세요." />
+  <title>상속세 예상 세액 계산기 | 일괄·배우자·동거주택(6억)·금융재산공제</title>
+  <meta name="description" content="상속재산, 채무·장례비, 일괄공제(5억), 배우자 상속공제(5억~30억), 동거주택 상속공제(6억), 금융재산공제(2억)와 3% 신고세액공제를 반영해 예상 상속세를 계산합니다." />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5047119601827430" crossorigin="anonymous"></script>
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #191f28;
-      --sub: #6b7684;
-      --primary: #3182f6;
-      --primary-bg: #e8f3ff;
-      --green: #03b26c;
-      --green-bg: #e8faf0;
-      --red: #f04452;
-      --border: #e5e8eb;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px 16px 60px;
-    }
-    .container { max-width: 640px; margin: 0 auto; }
-    .top-nav { margin-bottom: 14px; }
-    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
-    .top-nav a:hover { color: var(--primary); }
-    header { text-align: center; margin-bottom: 24px; }
-    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
-    header p { font-size: 14px; color: var(--sub); }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-      border: 1px solid var(--border);
-    }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
-
-    .input-group { margin-bottom: 18px; }
-    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
-    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
-    .input-wrap {
-      display: flex; align-items: center; border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
-    }
-    .input-wrap:focus-within { border-color: var(--primary); }
-    .input-wrap input {
-      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
-      padding: 12px 0; color: var(--text); text-align: right;
-    }
-    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
-
-    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .tab-btn {
-      padding: 11px 8px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
-      transition: all 0.15s; line-height: 1.4;
-    }
-    .tab-btn.active {
-      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
-    }
-
-    .check-row {
-      display: flex; align-items: center; gap: 8px; padding: 12px 14px;
-      border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); cursor: pointer;
-      font-size: 13px; font-weight: 600; color: #333d4b;
-    }
-    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
-
-    .sub-panel {
-      margin-top: 12px; padding: 14px; border-radius: 12px;
-      background: #f8fbff; border: 1px solid #d0e4ff;
-    }
-
-    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .preset-btn {
-      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
-    }
-    .preset-btn:hover { background: #e5e8eb; }
-
-    .result-hero {
-      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
-    }
-    .result-hero.exempt { background: var(--green-bg); }
-    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
-    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
-    .result-hero.exempt .value { color: #027a48; }
-    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
-
-    .summary-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
-    }
-    .summary-item {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
-    }
-    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
-    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
-    .summary-item .s-val.green { color: var(--green); }
-
-    .tip-box {
-      font-size: 13px; padding: 12px 14px; border-radius: 10px;
-      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
-    tr.total td { background: #f8fbff; font-weight: 700; }
-
-    .ad-slot {
-      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
-      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
-    }
-
-    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
-    .faq p { font-size: 13px; color: var(--sub); }
-    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+    :root { --bg:#f4f6f9; --card:#fff; --text:#191f28; --sub:#6b7684; --primary:#3182f6; --primary-bg:#e8f3ff; --border:#e5e8eb; --ok:#03b26c; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:24px 16px 60px; }
+    .container { max-width:680px; margin:0 auto; }
+    .top-nav { margin-bottom:14px; }
+    .top-nav a { font-size:13px; color:var(--sub); text-decoration:none; font-weight:600; }
+    .top-nav a:hover { color:var(--primary); }
+    header { margin-bottom:20px; }
+    header h1 { font-size:23px; font-weight:800; letter-spacing:-0.5px; margin-bottom:6px; }
+    header p { font-size:14px; color:var(--sub); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px 20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03); }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:520px) { .grid-2 { grid-template-columns:1fr; } }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:#333d4b; }
+    .input-wrap { display:flex; align-items:center; border:1.5px solid var(--border); border-radius:10px; padding:0 12px; background:#fff; }
+    .input-wrap:focus-within { border-color:var(--primary); }
+    .input-wrap input, .input-wrap select { width:100%; border:none; outline:none; font-size:15px; padding:11px 0; color:var(--text); background:transparent; }
+    .unit { font-size:13px; color:var(--sub); white-space:nowrap; margin-left:8px; }
+    .hint { font-size:11.5px; color:var(--sub); margin-top:4px; }
+    .btn { width:100%; padding:14px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-size:16px; font-weight:700; cursor:pointer; margin-top:4px; }
+    .btn:hover { background:#1b64da; }
+    .result-box { display:none; }
+    .highlight { background:var(--primary-bg); border-radius:12px; padding:18px; text-align:center; margin-bottom:16px; }
+    .highlight .lbl { font-size:13px; color:#1b64da; font-weight:700; margin-bottom:4px; }
+    .highlight .val { font-size:28px; font-weight:800; color:var(--text); }
+    .highlight .sub-val { font-size:13px; color:var(--ok); font-weight:700; margin-top:6px; }
+    .rows { border-top:1px solid var(--border); }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:11px 2px; border-bottom:1px solid var(--border); font-size:14px; gap:8px; }
+    .row .k { color:var(--sub); }
+    .row .v { font-weight:700; color:var(--text); text-align:right; }
+    .note { font-size:12px; color:var(--sub); margin-top:14px; line-height:1.6; }
+    .seo-guide { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px 20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03); }
+    .seo-guide h2 { font-size:17px; font-weight:800; color:var(--text); margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .seo-guide h3 { font-size:14.5px; font-weight:700; color:var(--text); margin:16px 0 6px; }
+    .seo-guide p, .seo-guide li { font-size:13.5px; color:#4e5968; line-height:1.65; margin-bottom:6px; }
+    .seo-guide ul { padding-left:18px; margin:0 0 16px; }
+    .seo-guide .q { color:var(--primary); font-weight:800; margin-right:4px; }
+    footer { text-align:center; margin-top:28px; font-size:12px; color:#8b95a1; }
+    footer a { color:#6b7684; text-decoration:underline; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-nav">
-      <a href="/">← 전체 금융 계산기 목록으로</a>
-    </div>
-
+    <div class="top-nav"><a href="/">← 전체 금융 계산기 목록으로</a></div>
     <header>
       <h1>상속세 예상 세액 계산기</h1>
-      <p>일괄·배우자·동거주택(6억)·금융재산공제를 반영한 상속세를 바로 확인하세요</p>
+      <p>일괄·배우자·동거주택(6억)·금융재산공제와 자진신고 공제(3%)를 반영해 계산합니다.</p>
     </header>
 
     <div class="card">
-      <div class="input-group">
-        <label for="totalAsset">총 상속재산가액 (부동산·예금·주식 등 합계)</label>
-        <div class="input-wrap">
-          <input type="number" id="totalAsset" value="150000" min="0" step="5000" />
-          <span>만 원</span>
-        </div>
-        <div class="presets">
-          <button class="preset-btn" onclick="setVal('totalAsset', 100000)">10억</button>
-          <button class="preset-btn" onclick="setVal('totalAsset', 150000)">15억</button>
-          <button class="preset-btn" onclick="setVal('totalAsset', 200000)">20억</button>
-          <button class="preset-btn" onclick="setVal('totalAsset', 300000)">30억</button>
-          <button class="preset-btn" onclick="setVal('totalAsset', 500000)">50억</button>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="input-group">
-          <label for="debt">채무·공과금·장례비</label>
+      <div class="grid-2">
+        <div class="field">
+          <label for="totalAsset">총 상속재산 가액 (부동산+금융+기타)</label>
           <div class="input-wrap">
-            <input type="number" id="debt" value="1000" min="0" step="500" />
-            <span>만 원</span>
+            <input type="number" id="totalAsset" value="180000" min="0" />
+            <span class="unit">만원</span>
           </div>
+          <div class="hint">예: 18억 원 = 180000 입력</div>
         </div>
-        <div class="input-group">
-          <label for="finAsset">순금융재산 (예금·주식 등)</label>
+        <div class="field">
+          <label for="debt">채무 및 공과금 (대출·보증금 등)</label>
           <div class="input-wrap">
-            <input type="number" id="finAsset" value="20000" min="0" step="1000" />
-            <span>만 원</span>
+            <input type="number" id="debt" value="0" min="0" />
+            <span class="unit">만원</span>
           </div>
         </div>
       </div>
 
-      <div class="input-group">
-        <label>배우자 생존 여부 (배우자 상속공제)</label>
-        <div class="tabs-2" id="spouseTabs">
-          <button class="tab-btn active" data-has="yes" onclick="setSpouse(true)">
-            배우자 있음<br><strong>최소 5억 (기본 합산 10억)</strong>
-          </button>
-          <button class="tab-btn" data-has="no" onclick="setSpouse(false)">
-            배우자 없음 (자녀만)<br><strong>일괄공제 5억만 적용</strong>
-          </button>
-        </div>
-      </div>
-
-      <div class="input-group" id="spouseAmtGroup">
-        <label for="spouseDed">배우자 공제 적용액 (최소 5억 ~ 법정상속분 한도 최대 30억)</label>
-        <span class="hint">배우자가 실제로 상속받는 금액이 5억을 넘으면 법정상속분 한도 내 최대 30억 원까지 공제됩니다.</span>
-        <div class="input-wrap">
-          <input type="number" id="spouseDed" value="50000" min="50000" max="300000" step="5000" />
-          <span>만 원</span>
-        </div>
-        <div class="presets">
-          <button class="preset-btn" onclick="setVal('spouseDed', 50000)">기본 5억</button>
-          <button class="preset-btn" onclick="setVal('spouseDed', 100000)">10억</button>
-          <button class="preset-btn" onclick="setVal('spouseDed', 150000)">15억</button>
-          <button class="preset-btn" onclick="setVal('spouseDed', 300000)">최대 30억</button>
-        </div>
-      </div>
-
-      <div class="input-group" style="margin-bottom:0;">
-        <label class="check-row">
-          <input type="checkbox" id="cohabCheck" onchange="toggleCohab()" />
-          <span>10년 이상 동거주택 상속공제 적용 (1세대 1주택 · 최대 6억 원)</span>
-        </label>
-        <div class="sub-panel" id="cohabPanel" style="display:none;">
-          <label for="cohabValue" style="font-size:13px;">동거주택 순가액 (주택가액 - 주택담보채무)</label>
-          <span class="hint" style="margin-bottom:6px;">무주택 직계비속이 10년 이상 함께 거주한 1주택을 상속받으면 100%(최대 6억 원) 공제됩니다.</span>
+      <div class="grid-2">
+        <div class="field">
+          <label for="funeral">장례비용 (기본 500만 ~ 최대 1,500만)</label>
           <div class="input-wrap">
-            <input type="number" id="cohabValue" value="60000" min="0" step="5000" />
-            <span>만 원</span>
+            <input type="number" id="funeral" value="500" min="0" max="1500" />
+            <span class="unit">만원</span>
           </div>
-          <div class="presets">
-            <button class="preset-btn" onclick="setVal('cohabValue', 30000)">3억</button>
-            <button class="preset-btn" onclick="setVal('cohabValue', 50000)">5억</button>
-            <button class="preset-btn" onclick="setVal('cohabValue', 60000)">6억 (한도)</button>
-            <button class="preset-btn" onclick="setVal('cohabValue', 80000)">8억</button>
+        </div>
+        <div class="field">
+          <label for="heirType">상속인 구성</label>
+          <div class="input-wrap">
+            <select id="heirType" onchange="toggleFields()">
+              <option value="spouseAndChild">배우자 + 자녀 (일괄 5억 + 배우자 5~30억)</option>
+              <option value="childOnly">자녀만 상속 (일괄공제 5억)</option>
+              <option value="spouseOnly">배우자 단독 상속 (기초 2억 + 배우자공제)</option>
+            </select>
           </div>
         </div>
       </div>
+
+      <div class="grid-2" id="spouseRow">
+        <div class="field">
+          <label for="spouseShare">배우자 실제 상속액 (0 입력 시 기본 5억)</label>
+          <div class="input-wrap">
+            <input type="number" id="spouseShare" value="70000" min="0" />
+            <span class="unit">만원</span>
+          </div>
+          <div class="hint">법정상속지분·30억 원 한도 내 실제 상속분 공제</div>
+        </div>
+        <div class="field" id="childCntField">
+          <label for="childCount">자녀 수 (배우자 법정지분 계산용)</label>
+          <div class="input-wrap">
+            <input type="number" id="childCount" value="2" min="1" max="10" />
+            <span class="unit">명</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="netFin">순금융재산 (예금·주식 − 금융채무)</label>
+          <div class="input-wrap">
+            <input type="number" id="netFin" value="30000" min="0" />
+            <span class="unit">만원</span>
+          </div>
+          <div class="hint">순금융재산의 20% 공제 (최대 2억 원)</div>
+        </div>
+        <div class="field" id="cohabitField">
+          <label for="cohabitHouse">동거주택 순가액 (10년 동거 1주택 해당 시)</label>
+          <div class="input-wrap">
+            <input type="number" id="cohabitHouse" value="0" min="0" />
+            <span class="unit">만원</span>
+          </div>
+          <div class="hint">주택가액 − 담보채무, 최대 6억 원 공제</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calc()">예상 상속세 계산하기</button>
     </div>
 
-    <div class="card">
-      <div class="result-hero" id="resultHero">
-        <div class="label">최종 예상 상속세 (6개월 내 자진신고 3% 공제)</div>
-        <div class="value" id="finalTax">0원</div>
-        <div class="sub-val" id="heroSub">적용 세율 구간 0% · 실효세율 0%</div>
+    <div class="card result-box" id="resultBox">
+      <div class="highlight">
+        <div class="lbl">최종 예상 납부 상속세 (기한 내 3% 신고공제 후)</div>
+        <div class="val" id="finalTax">-</div>
+        <div class="sub-val" id="rateInfo">-</div>
       </div>
 
-      <div class="summary-grid">
-        <div class="summary-item">
-          <div class="s-label">총 상속공제 합계</div>
-          <div class="s-val green" id="totalDedBox">0원</div>
-        </div>
-        <div class="summary-item">
-          <div class="s-label">상속세 과세표준</div>
-          <div class="s-val" id="taxBaseBox">0원</div>
-        </div>
+      <div class="rows">
+        <div class="row"><span class="k">상속세 과세가액 (재산 − 채무 − 장례비)</span><span class="v" id="taxableVal">-</span></div>
+        <div class="row"><span class="k">일괄공제 (또는 기초공제)</span><span class="v" id="lumpDed">-</span></div>
+        <div class="row"><span class="k">배우자 상속공제</span><span class="v" id="spouseDed">-</span></div>
+        <div class="row"><span class="k">금융재산 상속공제</span><span class="v" id="finDed">-</span></div>
+        <div class="row"><span class="k">동거주택 상속공제</span><span class="v" id="cohabitDed">-</span></div>
+        <div class="row"><span class="k">상속세 과세표준</span><span class="v" id="taxBase">-</span></div>
+        <div class="row"><span class="k">산출세액 (세율 적용)</span><span class="v" id="calcTax">-</span></div>
+        <div class="row"><span class="k">자진신고 세액공제 (3%)</span><span class="v" id="reportCredit">-</span></div>
       </div>
 
-      <div class="tip-box" id="tipBox"></div>
-    </div>
-
-    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
-
-    <div class="card">
-      <div class="card-title">상속세 산출 상세 내역</div>
-      <table>
-        <tbody id="detailBody"></tbody>
-      </table>
       <p class="note">
-        * 금융재산 상속공제는 순금융재산이 2,000만 원 초과 시 20%(최소 2,000만 원, 최대 2억 원 한도)가 공제됩니다.<br />
-        * 피상속인 사망 전 10년 이내 상속인에게 사전 증여한 재산(상속인 외는 5년 이내)이 있다면 상속재산가액에 합산됩니다.
+        * 10년 이내 사전증여재산이 있는 경우 상속재산에 합산되며 공제 한도 축소가 발생할 수 있습니다.<br />
+        * 미성년자·장애인·연로자 인적공제 합계가 5억 원을 초과하는 경우에는 일괄공제(5억) 대신 기초+인적공제를 선택하는 것이 유리합니다.
       </p>
     </div>
 
-    <div class="card faq">
-      <div class="card-title">자주 묻는 핵심 기준</div>
-      <h3>1. 동거주택 상속공제(최대 6억 원)를 받기 위한 조건은?</h3>
-      <p>피상속인과 직계비속(자녀 등)이 상속개시일로부터 소급해 <strong>10년 이상 계속 동거</strong>(미성년자 기간 제외)하고, 10년 이상 1세대 1주택이었으며, 상속개시일 현재 <strong>무주택자</strong>(또는 피상속인과 공동소유 1주택자)인 직계비속이 해당 주택을 상속받을 때 최대 6억 원까지 공제됩니다.</p>
-      <h3>2. 상속세 신고·납부 기한은 언제까지인가요?</h3>
-      <p>상속개시일(사망일)이 속한 달의 말일부터 <strong>6개월 이내</strong>에 신고·납부해야 합니다. 기한 내에 자진신고하면 산출세액의 <strong>3%</strong>를 신고세액공제로 할인받을 수 있습니다.</p>
-    </div>
+    <section class="seo-guide">
+      <h2>상속세 주요 공제 및 세율 계산 기준</h2>
+      <ul>
+        <li><strong>일괄공제(5억 원):</strong> 기초공제(2억 원)와 그 밖의 인적공제 합계액보다 일괄공제 <strong>5억 원</strong>이 크다면 별도 계산 없이 5억 원을 공제합니다(배우자 단독상속 시 일괄공제 제외, 기초공제 2억 적용).</li>
+        <li><strong>배우자 상속공제(5억~30억 원):</strong> 배우자가 생존해 있으면 실제 상속액이 없더라도 최소 <strong>5억 원</strong>이 공제되며, 법정상속지분 한도 내에서 최대 <strong>30억 원</strong>까지 공제됩니다.</li>
+        <li><strong>동거주택 상속공제(최대 6억 원):</strong> 피상속인과 상속인(직계비속 등)이 상속개시일 전 <strong>10년 이상</strong> 계속 1세대 1주택으로 동거한 경우, 주택가액에서 담보채무를 뺀 금액의 <strong>100%(6억 원 한도)</strong>를 공제합니다.</li>
+        <li><strong>금융재산 상속공제:</strong> 순금융재산(금융재산 − 금융채무)의 20%를 최대 <strong>2억 원</strong> 한도로 공제합니다(2,000만 원 이하는 전액, 1억 원 이하는 2,000만 원 공제).</li>
+        <li><strong>누진세율 구조:</strong> 과세표준 1억 원 이하 10%, 5억 이하 20%, 10억 이하 30%, 30억 이하 40%, 30억 초과 50%의 5단계 누진세율이 적용됩니다.</li>
+      </ul>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <h3><span class="q">Q.</span>상속 재산이 얼마 이하면 상속세를 안 내나요?</h3>
+      <p>배우자와 자녀가 함께 있는 경우에는 일괄공제 5억 원과 배우자 기본공제 5억 원을 합쳐 <strong>최소 10억 원</strong>까지 상속세가 나오지 않습니다. 배우자 없이 자녀만 상속받는 경우에는 기본 <strong>5억 원</strong>까지 면세점이며, 여기에 금융재산공제나 동거주택 상속공제 요건을 갖추면 비과세 한도가 더 커집니다.</p>
+
+      <h3><span class="q">Q.</span>동거주택 상속공제는 배우자가 상속받아도 적용되나요?</h3>
+      <p>아니요. 동거주택 상속공제 대상 상속인은 <strong>직계비속(자녀 등)</strong> 및 대습상속인인 직계비속의 배우자로 한정됩니다. 또한 상속개시일 현재 무주택자이거나 피상속인과 공동으로 1세대 1주택을 보유한 상태에서 해당 주택을 상속받아야 요건을 충족합니다.</p>
+
+      <h3><span class="q">Q.</span>상속세 신고 기한과 자진신고 공제 혜택은 어떻게 되나요?</h3>
+      <p>상속개시일(사망일)이 속하는 달의 말일부터 <strong>6개월 이내</strong>에 신고·납부해야 합니다. 기한 내에 성실하게 신고하면 산출세액의 <strong>3% 신고세액공제</strong> 혜택을 받을 수 있으며, 납부세액이 2,000만 원을 초과하면 연부연납(분할 납부)도 신청할 수 있습니다.</p>
+    </section>
+
+    <footer>본 계산기는 모의 계산 참고용입니다. · <a href="/privacy.html">개인정보처리방침</a></footer>
   </div>
 
   <script>
-    let hasSpouse = true;
-
-    function fmt(n) {
-      return Math.round(n).toLocaleString('ko-KR') + '원';
+    function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function toggleFields() {
+      const t = document.getElementById('heirType').value;
+      document.getElementById('spouseRow').style.display = t === 'childOnly' ? 'none' : 'grid';
+      document.getElementById('childCntField').style.display = t === 'spouseAndChild' ? 'block' : 'none';
+      document.getElementById('cohabitField').style.display = t === 'spouseOnly' ? 'none' : 'block';
     }
-
-    function setVal(id, val) {
-      document.getElementById(id).value = val;
-      calculate();
-    }
-
-    function setSpouse(val) {
-      hasSpouse = val;
-      document.querySelectorAll('#spouseTabs .tab-btn').forEach(btn => {
-        btn.classList.toggle('active', (btn.dataset.has === 'yes') === val);
-      });
-      document.getElementById('spouseAmtGroup').style.display = val ? 'block' : 'none';
-      calculate();
-    }
-
-    function toggleCohab() {
-      const checked = document.getElementById('cohabCheck').checked;
-      document.getElementById('cohabPanel').style.display = checked ? 'block' : 'none';
-      calculate();
-    }
-
-    function calcInheritanceTax(taxBase) {
-      if (taxBase <= 0) return { tax: 0, bracket: '0%' };
-      if (taxBase <= 100000000) return { tax: taxBase * 0.10, bracket: '10%' };
-      if (taxBase <= 500000000) return { tax: taxBase * 0.20 - 10000000, bracket: '20%' };
-      if (taxBase <= 1000000000) return { tax: taxBase * 0.30 - 60000000, bracket: '30%' };
-      if (taxBase <= 3000000000) return { tax: taxBase * 0.40 - 160000000, bracket: '40%' };
-      return { tax: taxBase * 0.50 - 460000000, bracket: '50%' };
-    }
-
-    function calculate() {
+    function calc() {
       const totalAsset = (parseFloat(document.getElementById('totalAsset').value) || 0) * 10000;
       const debt = (parseFloat(document.getElementById('debt').value) || 0) * 10000;
-      const finAsset = (parseFloat(document.getElementById('finAsset').value) || 0) * 10000;
-      const spouseInput = (parseFloat(document.getElementById('spouseDed').value) || 50000) * 10000;
-      const cohabChecked = document.getElementById('cohabCheck').checked;
-      const cohabVal = (parseFloat(document.getElementById('cohabValue').value) || 0) * 10000;
+      const funeral = Math.min(15000000, Math.max(0, (parseFloat(document.getElementById('funeral').value) || 0) * 10000));
+      const heirType = document.getElementById('heirType').value;
+      const spouseShare = (parseFloat(document.getElementById('spouseShare').value) || 0) * 10000;
+      const childCount = Math.max(1, parseInt(document.getElementById('childCount').value, 10) || 1);
+      const netFin = Math.max(0, (parseFloat(document.getElementById('netFin').value) || 0) * 10000);
+      const cohabitHouse = Math.max(0, (parseFloat(document.getElementById('cohabitHouse').value) || 0) * 10000);
 
-      const netEstate = Math.max(0, totalAsset - debt);
+      const taxableVal = Math.max(0, totalAsset - debt - funeral);
 
-      const lumpSumDed = 500000000; // 일괄공제 5억
-      const spouseDed = hasSpouse ? Math.min(3000000000, Math.max(500000000, spouseInput)) : 0;
-
-      // 금융재산 상속공제 (순금융재산 2천만 원 이하 전액, 초과 시 20%하되 최소 2천만~최대 2억)
-      let finDed = 0;
-      if (finAsset > 0) {
-        if (finAsset <= 20000000) finDed = finAsset;
-        else finDed = Math.min(200000000, Math.max(20000000, finAsset * 0.20));
+      let lumpDed = 500000000;
+      let spouseDed = 0;
+      if (heirType === 'spouseAndChild') {
+        const legalRatio = 1.5 / (1.5 + childCount);
+        const legalCap = Math.min(3000000000, Math.floor(taxableVal * legalRatio));
+        spouseDed = Math.max(500000000, Math.min(spouseShare, legalCap));
+      } else if (heirType === 'spouseOnly') {
+        lumpDed = 200000000;
+        const cap = Math.min(3000000000, taxableVal);
+        const actual = spouseShare > 0 ? spouseShare : taxableVal;
+        spouseDed = Math.max(500000000, Math.min(actual, cap));
       }
 
-      // 동거주택 상속공제 (최대 6억 원)
-      const cohabDed = cohabChecked ? Math.min(600000000, Math.max(0, cohabVal)) : 0;
+      let finDed = 0;
+      if (netFin > 0 && netFin <= 20000000) finDed = netFin;
+      else if (netFin > 20000000 && netFin <= 100000000) finDed = 20000000;
+      else if (netFin > 100000000) finDed = Math.min(200000000, netFin * 0.2);
 
-      const totalDed = lumpSumDed + spouseDed + finDed + cohabDed;
-      const taxBase = Math.max(0, netEstate - totalDed);
+      const cohabitDed = heirType === 'spouseOnly' ? 0 : Math.min(600000000, cohabitHouse);
 
-      const res = calcInheritanceTax(taxBase);
-      const calcTax = Math.max(0, res.tax);
-      const reportCredit = calcTax * 0.03; // 6개월 내 자진신고 3%
+      const totalDed = lumpDed + spouseDed + finDed + cohabitDed;
+      const taxBase = Math.max(0, taxableVal - totalDed);
+
+      let calcTax = 0;
+      let rateTxt = '과세표준 0원 (상속세 비과세)';
+      if (taxBase >= 500000) {
+        if (taxBase <= 100000000) { calcTax = taxBase * 0.1; rateTxt = '적용 세율 구간: 10%'; }
+        else if (taxBase <= 500000000) { calcTax = taxBase * 0.2 - 10000000; rateTxt = '적용 세율 구간: 20% (누진공제 1천만)'; }
+        else if (taxBase <= 1000000000) { calcTax = taxBase * 0.3 - 60000000; rateTxt = '적용 세율 구간: 30% (누진공제 6천만)'; }
+        else if (taxBase <= 3000000000) { calcTax = taxBase * 0.4 - 160000000; rateTxt = '적용 세율 구간: 40% (누진공제 1.6억)'; }
+        else { calcTax = taxBase * 0.5 - 460000000; rateTxt = '적용 세율 구간: 50% (누진공제 4.6억)'; }
+      } else if (taxBase > 0) {
+        rateTxt = '과세표준 50만 원 미만 (과세최저한 비과세)';
+      }
+
+      const reportCredit = Math.floor(calcTax * 0.03);
       const finalTax = Math.max(0, calcTax - reportCredit);
 
-      const effRate = netEstate > 0 ? ((finalTax / netEstate) * 100).toFixed(1) : '0.0';
-
-      const hero = document.getElementById('resultHero');
-      hero.className = finalTax === 0 ? 'result-hero exempt' : 'result-hero';
-      document.getElementById('finalTax').textContent = finalTax === 0 ? '0원 (납부세액 없음)' : fmt(finalTax);
-      document.getElementById('heroSub').textContent = finalTax === 0
-        ? '상속공제 합계가 순상속재산보다 커서 상속세가 발생하지 않습니다'
-        : `최고 세율 구간 ${res.bracket} · 순재산 대비 실효세율 ${effRate}%`;
-
-      document.getElementById('totalDedBox').textContent = fmt(totalDed);
-      document.getElementById('taxBaseBox').textContent = fmt(taxBase);
-
-      const tipBox = document.getElementById('tipBox');
-      if (finalTax === 0) {
-        tipBox.innerHTML = '<strong>신고 팁:</strong> 상속세가 0원이라도 부동산을 상속받았다면 추후 매도 시 양도세 취득가액 인정을 위해 감정평가액으로 상속세 기한 내 신고를 해두는 것이 유리할 수 있습니다.';
-      } else {
-        tipBox.innerHTML = `<strong>분할 납부 안내:</strong> 납부할 상속세가 2,000만 원을 초과하므로 최장 <strong>10년 연부연납</strong>(분할 납부)을 신청해 자금 부담을 줄일 수 있습니다.`;
-      }
-
-      document.getElementById('detailBody').innerHTML = `
-        <tr><td>순상속재산가액 (총재산 - 채무·장례비)</td><td>${fmt(netEstate)}</td></tr>
-        <tr><td>일괄공제</td><td style="color:var(--green)">- ${fmt(lumpSumDed)}</td></tr>
-        <tr><td>배우자 상속공제</td><td style="color:var(--green)">- ${fmt(spouseDed)}</td></tr>
-        <tr><td>동거주택 상속공제 (최대 6억)</td><td style="color:var(--green)">- ${fmt(cohabDed)}</td></tr>
-        <tr><td>금융재산 상속공제 (20%, 최대 2억)</td><td style="color:var(--green)">- ${fmt(finDed)}</td></tr>
-        <tr><td>과세표준 (적용 세율 ${res.bracket})</td><td>${fmt(taxBase)}</td></tr>
-        <tr><td>산출세액</td><td>${fmt(calcTax)}</td></tr>
-        <tr><td>자진신고 세액공제 (3%)</td><td style="color:var(--green)">- ${fmt(reportCredit)}</td></tr>
-        <tr class="total"><td>최종 예상 납부세액</td><td style="color:var(--primary)">${fmt(finalTax)}</td></tr>
-      `;
+      document.getElementById('finalTax').textContent = fmt(finalTax);
+      document.getElementById('rateInfo').textContent = rateTxt;
+      document.getElementById('taxableVal').textContent = fmt(taxableVal);
+      document.getElementById('lumpDed').textContent = '-' + fmt(lumpDed);
+      document.getElementById('spouseDed').textContent = '-' + fmt(spouseDed);
+      document.getElementById('finDed').textContent = '-' + fmt(finDed);
+      document.getElementById('cohabitDed').textContent = '-' + fmt(cohabitDed);
+      document.getElementById('taxBase').textContent = fmt(taxBase);
+      document.getElementById('calcTax').textContent = fmt(calcTax);
+      document.getElementById('reportCredit').textContent = '-' + fmt(reportCredit);
+      document.getElementById('resultBox').style.display = 'block';
     }
-
-    ['totalAsset', 'debt', 'finAsset', 'spouseDed', 'cohabValue'].forEach(id => {
-      document.getElementById(id).addEventListener('input', calculate);
-    });
-    calculate();
+    toggleFields();
+    calc();
   </script>
 </body>
 </html>
