@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>연금저축·IRP 세액공제 환급액 계산기 (연말정산 최대 148.5만 원)</title>
+  <meta name="description" content="연금저축(600만 원)과 IRP(합산 900만 원) 납입 시 총급여별 16.5%·13.2% 세액공제 환급액과 최대 환급까지 남은 납입 한도를 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --yellow: #f59e0b;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.4;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 18px 12px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; }
+
+    .gauge-box { margin-top: 12px; }
+    .gauge-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .gauge-track { width: 100%; height: 12px; background: #e5e8eb; border-radius: 99px; overflow: hidden; }
+    .gauge-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--primary); transition: width 0.3s; }
+    .tip-box {
+      font-size: 13px; margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.5; background: #e8faf0; color: #027a48;
+    }
+    .tip-box.warn { background: #fef3c7; color: #b45309; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>연금저축·IRP 세액공제 환급액 계산기</h1>
+      <p>올해 납입 금액으로 연말정산 때 돌려받을 세금을 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>소득 구간 선택</label>
+        <div class="tabs">
+          <button class="tab-btn active" data-rate="0.165" onclick="setRate(0.165)">
+            총급여 5,500만 원 이하<br><strong>16.5% 공제</strong>
+          </button>
+          <button class="tab-btn" data-rate="0.132" onclick="setRate(0.132)">
+            총급여 5,500만 원 초과<br><strong>13.2% 공제</strong>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="pension">연금저축 연간 납입액 (공제 한도 600만 원)</label>
+        <div class="input-wrap">
+          <input type="number" id="pension" value="600" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('pension', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('pension', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('pension', 400)">400만</button>
+          <button class="preset-btn" onclick="setVal('pension', 600)">한도 600만</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="irp">IRP 연간 납입액 (연금저축 합산 900만 원 한도)</label>
+        <span class="hint">연금저축 없이 IRP 단독으로도 최대 900만 원까지 세액공제 가능합니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="irp" value="300" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('irp', 0)">0원</button>
+          <button class="preset-btn" onclick="setVal('irp', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('irp', 600)">600만</button>
+          <button class="preset-btn" onclick="setVal('irp', 900)">단독 900만</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label" id="heroLabel">예상 연말정산 세액공제 환급액 (16.5%)</div>
+        <div class="value" id="refundAmt">0원</div>
+        <div class="sub-val" id="refundSub">인정 공제 대상액 0원 / 최대 900만 원</div>
+      </div>
+
+      <div class="gauge-box">
+        <div class="gauge-header">
+          <span>세액공제 한도 달성률 (900만 원 기준)</span>
+          <span id="gaugePct">0%</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill"></div>
+        </div>
+        <div class="tip-box" id="tipBox"></div>
+      </div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">세액공제 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 종합소득자의 경우 종합소득금액 4,500만 원 이하 16.5%, 초과 13.2%가 적용됩니다.<br />
+        * 실제 환급액은 본인이 해당 연도에 낸 결정세액(소득세+지방소득세) 한도 내에서만 돌려받을 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 연금저축에 900만 원을 다 넣으면 안 되나요?</h3>
+      <p>연금저축은 세액공제 한도가 600만 원까지입니다. 900만 원을 최대로 공제받으려면 연금저축 600만 원 + IRP 300만 원으로 나누어 넣거나, IRP에 900만 원을 넣어야 합니다.</p>
+      <h3>2. 세액공제 한도(900만 원)를 넘겨서 넣으면 어떻게 되나요?</h3>
+      <p>연금저축과 IRP는 합산 연 1,800만 원까지 납입할 수 있습니다. 900만 원 초과분은 당해 연도 세액공제는 못 받지만, 운용 중 과세이연 혜택을 받을 수 있고 원금은 추후 세금 없이 인출 가능합니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let currentRate = 0.165;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setRate(rate) {
+      currentRate = rate;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.rate) === rate);
+      });
+      calculate();
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const pension = (parseFloat(document.getElementById('pension').value) || 0) * 10000;
+      const irp = (parseFloat(document.getElementById('irp').value) || 0) * 10000;
+
+      const pensionRecognized = Math.min(pension, 6000000);
+      const totalRecognized = Math.min(pensionRecognized + irp, 9000000);
+      const irpRecognized = Math.max(0, totalRecognized - pensionRecognized);
+
+      const refund = totalRecognized * currentRate;
+      const maxRefund = 9000000 * currentRate;
+      const remainLimit = Math.max(0, 9000000 - totalRecognized);
+      const extraRefund = remainLimit * currentRate;
+
+      const rateLabel = currentRate === 0.165 ? '16.5%' : '13.2%';
+      document.getElementById('heroLabel').textContent = `예상 연말정산 세액공제 환급액 (${rateLabel})`;
+      document.getElementById('refundAmt').textContent = fmt(refund);
+      document.getElementById('refundSub').textContent =
+        `인정 공제 대상액 ${fmt(totalRecognized)} / 최대 9,000,000원`;
+
+      const pct = (totalRecognized / 9000000) * 100;
+      document.getElementById('gaugePct').textContent = `${pct.toFixed(0)}%`;
+      document.getElementById('gaugeFill').style.width = `${Math.min(pct, 100)}%`;
+
+      const tipBox = document.getElementById('tipBox');
+      if (remainLimit === 0) {
+        tipBox.className = 'tip-box';
+        tipBox.innerHTML = `<strong>세액공제 한도(900만 원) 100% 달성!</strong><br />해당 구간 최대 환급액인 ${fmt(maxRefund)}을 모두 챙기셨습니다.`;
+      } else {
+        tipBox.className = 'tip-box warn';
+        tipBox.innerHTML = `올해 안에 <strong>${fmt(remainLimit)}</strong>을 추가 납입(IRP 등)하면 <strong>${fmt(extraRefund)}</strong>을 더 환급받을 수 있습니다.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>연금저축 인정액 (한도 600만)</td><td>${fmt(pensionRecognized)}</td></tr>
+        <tr><td>IRP 인정액 (합산 한도 내)</td><td>${fmt(irpRecognized)}</td></tr>
+        <tr><td>총 세액공제 인정 금액</td><td>${fmt(totalRecognized)}</td></tr>
+        <tr><td>적용 세액공제율 (지방세 포함)</td><td>${rateLabel}</td></tr>
+        <tr class="total"><td>최종 예상 환급액</td><td style="color:var(--primary)">${fmt(refund)}</td></tr>
+      `;
+    }
+
+    ['pension', 'irp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
