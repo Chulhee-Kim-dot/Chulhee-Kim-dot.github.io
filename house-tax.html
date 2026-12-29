@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>주택 취득세 계산기 (생애최초 200만 감면·1주택·다주택 중과)</title>
+  <meta name="description" content="주택 매매가, 보유 주택 수, 조정대상지역 여부, 전용면적(85㎡ 이하·초과), 생애최초 감면을 선택해 취득세·지방교육세·농어촌특별세 합계를 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tabs-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 480px) { .tabs-4 { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+      border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); cursor: pointer;
+      font-size: 13px; font-weight: 600; color: #333d4b;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>주택 취득세 계산기</h1>
+      <p>매매가·주택 수·전용면적·생애최초 감면별 최종 취득세를 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="price">주택 취득가액 (매매가 또는 분양가)</label>
+        <div class="input-wrap">
+          <input type="number" id="price" value="75000" min="0" step="1000" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('price', 40000)">4억</button>
+          <button class="preset-btn" onclick="setVal('price', 60000)">6억</button>
+          <button class="preset-btn" onclick="setVal('price', 90000)">9억</button>
+          <button class="preset-btn" onclick="setVal('price', 120000)">12억</button>
+          <button class="preset-btn" onclick="setVal('price', 150000)">15억</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>취득 후 보유 주택 수 (세대 기준)</label>
+        <div class="tabs-4" id="houseTabs">
+          <button class="tab-btn active" data-cnt="1" onclick="setCnt(1)">1주택<br><strong>1~3%</strong></button>
+          <button class="tab-btn" data-cnt="2" onclick="setCnt(2)">2주택<br><strong>1~3% / 8%</strong></button>
+          <button class="tab-btn" data-cnt="3" onclick="setCnt(3)">3주택<br><strong>8% / 12%</strong></button>
+          <button class="tab-btn" data-cnt="4" onclick="setCnt(4)">4주택 이상<br><strong>12%</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>규제지역 (조정대상지역) 여부</label>
+        <div class="tabs-2" id="regTabs">
+          <button class="tab-btn active" data-reg="no" onclick="setReg('no')">비조정대상지역 (대부분 지역)</button>
+          <button class="tab-btn" data-reg="yes" onclick="setReg('yes')">조정대상지역 (강남·서초·송파·용산)</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>전용면적 구분</label>
+        <div class="tabs-2" id="areaTabs">
+          <button class="tab-btn active" data-area="small" onclick="setArea('small')">85㎡ 이하 (국민주택규모)</button>
+          <button class="tab-btn" data-area="large" onclick="setArea('large')">85㎡ 초과 (농특세 추가)</button>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="firstHome" onchange="calculate()" />
+        <span>생애최초 주택구입 감면 적용 (1주택 · 12억 원 이하 · 최대 200만 원)</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">최종 예상 취득세 합계 (교육세·농특세 포함)</div>
+        <div class="value" id="totalTax">0원</div>
+        <div class="sub-val" id="heroSub">적용 취득세율 0% · 합계 실효세율 0%</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">취득세 본세</div>
+          <div class="s-val" id="baseTaxBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">생애최초 감면액</div>
+          <div class="s-val green" id="discountBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">취득세 항목별 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 1주택 및 비조정 2주택 일반세율: 6억 이하 1%, 6억 초과~9억 이하(매매가(억)×2/3 - 3)%, 9억 초과 3%가 적용됩니다.<br />
+        * 일시적 2주택(종전 주택 3년 내 처분 조건)이나 공시가격 1억 원 이하 저가 주택은 중과에서 제외되어 일반세율(1~3%)이 적용됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 생애최초 주택구입 취득세 감면 조건은 무엇인가요?</h3>
+      <p>본인과 배우자 모두 주택을 소유한 사실이 없고, 취득가액 <strong>12억 원 이하</strong> 주택을 구입하는 경우 소득 제한 없이 취득세를 최대 <strong>200만 원</strong>까지 감면받습니다. (취득일로부터 3개월 내 전입·3년 실거주 의무)</p>
+      <h3>2. 전용면적 85㎡를 넘으면 세금이 얼마나 더 붙나요?</h3>
+      <p>전용 85㎡ 이하(국민주택규모)는 농어촌특별세가 비과세(중과 제외)되지만, 85㎡를 초과하면 매매가의 <strong>0.2%</strong>(중과 구간은 0.6%~1.0%)가 농어촌특별세로 추가 부과됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let houseCnt = 1;
+    let isReg = false;
+    let isLarge = false;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setCnt(cnt) {
+      houseCnt = cnt;
+      document.querySelectorAll('#houseTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.cnt, 10) === cnt);
+      });
+      calculate();
+    }
+
+    function setReg(val) {
+      isReg = (val === 'yes');
+      document.querySelectorAll('#regTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.reg === val);
+      });
+      calculate();
+    }
+
+    function setArea(val) {
+      isLarge = (val === 'large');
+      document.querySelectorAll('#areaTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.area === val);
+      });
+      calculate();
+    }
+
+    function getStandardRate(price) {
+      if (price <= 600000000) return 0.01;
+      if (price > 900000000) return 0.03;
+      const eok = price / 100000000;
+      return ((eok * 2 / 3) - 3) / 100;
+    }
+
+    function calculate() {
+      const price = (parseFloat(document.getElementById('price').value) || 0) * 10000;
+      const firstHome = document.getElementById('firstHome').checked;
+
+      let acqRate = 0;
+      let isHeavy = false;
+
+      if (houseCnt === 1 || (houseCnt === 2 && !isReg)) {
+        acqRate = getStandardRate(price);
+      } else if ((houseCnt === 2 && isReg) || (houseCnt === 3 && !isReg)) {
+        acqRate = 0.08;
+        isHeavy = true;
+      } else {
+        acqRate = 0.12;
+        isHeavy = true;
+      }
+
+      const rawAcqTax = price * acqRate;
+
+      // 생애최초 감면: 1주택 & 12억 이하 & 200만 원 한도
+      let discount = 0;
+      if (firstHome && houseCnt === 1 && price > 0 && price <= 1200000000) {
+        discount = Math.min(rawAcqTax, 2000000);
+      }
+      const acqTax = Math.max(0, rawAcqTax - discount);
+
+      // 지방교육세 & 농어촌특별세
+      let eduTax = 0;
+      let ruralTax = 0;
+
+      if (!isHeavy) {
+        eduTax = acqTax * 0.1;
+        ruralTax = isLarge ? (price * 0.002) : 0;
+      } else {
+        eduTax = price * 0.004;
+        if (acqRate === 0.08) {
+          ruralTax = price * (isLarge ? 0.006 : 0.004);
+        } else {
+          ruralTax = price * (isLarge ? 0.010 : 0.006);
+        }
+      }
+
+      const totalTax = acqTax + eduTax + ruralTax;
+      const effRate = price > 0 ? ((totalTax / price) * 100).toFixed(2) : '0.00';
+
+      document.getElementById('totalTax').textContent = fmt(totalTax);
+      document.getElementById('heroSub').textContent =
+        `취득세율 ${(acqRate * 100).toFixed(2)}% · 지방세 포함 실효세율 ${effRate}%`;
+      document.getElementById('baseTaxBox').textContent = fmt(acqTax);
+      document.getElementById('discountBox').textContent = discount > 0 ? `- ${fmt(discount)}` : '0원';
+
+      const tipBox = document.getElementById('tipBox');
+      if (firstHome && houseCnt === 1 && price > 1200000000) {
+        tipBox.innerHTML = '<strong>생애최초 감면 미대상:</strong> 취득가액이 12억 원을 초과해 생애최초 감면(200만 원)이 적용되지 않습니다.';
+      } else if (discount > 0) {
+        tipBox.innerHTML = `<strong>생애최초 감면 적용 완료!</strong> 취득세 <strong>${fmt(discount)}</strong>과 연동 지방교육세까지 총 <strong>${fmt(discount * 1.1)}</strong>을 절세했습니다.`;
+      } else if (isHeavy) {
+        tipBox.innerHTML = `<strong>다주택 중과세율(${(acqRate * 100).toFixed(0)}%) 구간입니다.</strong> 일시적 2주택(종전 주택 3년 내 처분) 요건을 충족하면 일반세율(1~3%)로 크게 줄어듭니다.`;
+      } else {
+        tipBox.innerHTML = `취득세는 잔금일(또는 등기일 중 빠른 날)로부터 <strong>60일 이내</strong>에 신고·납부해야 가산세(20%)를 피할 수 있습니다.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>취득세 본세 (${(acqRate * 100).toFixed(2)}%)</td><td>${fmt(rawAcqTax)}</td></tr>
+        <tr><td>생애최초 감면액</td><td style="color:var(--green)">- ${fmt(discount)}</td></tr>
+        <tr><td>지방교육세</td><td>+ ${fmt(eduTax)}</td></tr>
+        <tr><td>농어촌특별세 (${isLarge ? '85㎡ 초과' : '85㎡ 이하'})</td><td>+ ${fmt(ruralTax)}</td></tr>
+        <tr class="total"><td>최종 납부세액 합계</td><td style="color:var(--primary)">${fmt(totalTax)}</td></tr>
+      `;
+    }
+
+    document.getElementById('price').addEventListener('input', calculate);
+    calculate();
+  </script>
+</body>
+</html>
