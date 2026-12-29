@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>연차수당 & 미사용 연차 정산 계산기 (1일 통상임금·근속별 연차)</title>
+  <meta name="description" content="월 통상임금과 미사용 연차 일수를 입력하면 1일 통상임금(209시간 기준)과 세전 연차수당, 근속연수별 법정 연차 발생 일수를 바로 계산해 드립니다." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>연차수당 & 미사용 연차 계산기</h1>
+      <p>월 통상임금과 남은 연차 일수로 정산받을 연차수당을 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="basePay">월 통상임금 (기본급 + 고정 식대·직책수당 등)</label>
+        <span class="hint">정기적·일률적으로 매달 받는 고정 급여 합계입니다. (성과급·연장수당 제외)</span>
+        <div class="input-wrap">
+          <input type="number" id="basePay" value="350" min="0" step="10" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('basePay', 250)">250만</button>
+          <button class="preset-btn" onclick="setVal('basePay', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('basePay', 350)">350만</button>
+          <button class="preset-btn" onclick="setVal('basePay', 450)">450만</button>
+          <button class="preset-btn" onclick="setVal('basePay', 600)">600만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="unusedDays">미사용 연차 일수 (반차는 0.5일 입력)</label>
+        <div class="input-wrap">
+          <input type="number" id="unusedDays" value="5" min="0" max="50" step="0.5" />
+          <span>일</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('unusedDays', 3)">3일</button>
+          <button class="preset-btn" onclick="setVal('unusedDays', 5)">5일</button>
+          <button class="preset-btn" onclick="setVal('unusedDays', 10)">10일</button>
+          <button class="preset-btn" onclick="setVal('unusedDays', 15)">15일</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="workHours">1일 소정근로시간 (주 40시간 직장인은 8시간)</label>
+        <div class="input-wrap">
+          <input type="number" id="workHours" value="8" min="1" max="12" step="1" />
+          <span>시간</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 미사용 연차수당 (세전)</div>
+        <div class="value" id="totalAllowance">0원</div>
+        <div class="sub-val" id="heroSub">1일 통상임금 0원 × 0일</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">시간급 통상임금</div>
+          <div class="s-val" id="hourlyBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">1일 통상임금 (연차 1일)</div>
+          <div class="s-val green" id="dailyBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">연차수당 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 주 40시간(1일 8시간) 근로자 기준 월 소정근로시간 209시간을 적용한 법정 계산식입니다.<br />
+        * 연차수당도 근로소득에 해당하므로 실제 입금 시에는 4대보험료와 근로소득세가 공제되어 지급됩니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 근속연수별 법정 연차는 며칠이 생기나요?</h3>
+      <p>입사 1년 미만은 1개월 개근 시 1일씩 최대 <strong>11일</strong>이 발생합니다. 1년 이상(출근율 80% 이상)이면 <strong>15일</strong>이 생기며, 3년 차부터는 매 2년마다 1일씩 추가되어 최대 <strong>25일</strong>까지 늘어납니다.</p>
+      <h3>2. 회사가 연차촉진제를 시행하면 연차수당을 못 받나요?</h3>
+      <p>네. 회사가 근로기준법 절차에 따라 서면으로 연차 사용을 적법하게 촉진했는데도 근로자가 쓰지 않은 경우, 회사의 연차수당 지급 의무가 면제됩니다. 다만 퇴사 시점에 촉진 기간이 끝나지 않은 잔여 연차는 정산받을 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const basePay = (parseFloat(document.getElementById('basePay').value) || 0) * 10000;
+      const unusedDays = Math.max(0, parseFloat(document.getElementById('unusedDays').value) || 0);
+      const workHours = Math.min(12, Math.max(1, parseFloat(document.getElementById('workHours').value) || 8));
+
+      // 월 소정근로시간 (1일 8시간 주 40시간 기준 209시간 비례)
+      const monthlyHours = Math.round((workHours / 8) * 209);
+      const hourlyWage = monthlyHours > 0 ? basePay / monthlyHours : 0;
+      const dailyWage = hourlyWage * workHours;
+      const totalAllowance = dailyWage * unusedDays;
+
+      document.getElementById('totalAllowance').textContent = fmt(totalAllowance);
+      document.getElementById('heroSub').textContent =
+        `1일 통상임금 ${fmt(dailyWage)} × ${unusedDays}일`;
+      document.getElementById('hourlyBox').textContent = fmt(hourlyWage);
+      document.getElementById('dailyBox').textContent = fmt(dailyWage);
+
+      const estNet = totalAllowance * 0.88; // 4대보험·세금 약 12% 공제 참고치
+      document.getElementById('tipBox').innerHTML =
+        `<strong>세후 실수령 참고:</strong> 4대보험 및 소득세(약 10~15%)를 공제하면 실제 통장 입금액은 대략 <strong>${fmt(estNet)}</strong> 내외로 예상됩니다.`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>월 통상임금</td><td>${fmt(basePay)}</td></tr>
+        <tr><td>월 소정근로시간</td><td>${monthlyHours}시간</td></tr>
+        <tr><td>시간급 통상임금</td><td>${fmt(hourlyWage)}</td></tr>
+        <tr><td>1일 통상임금 (${workHours}시간)</td><td>${fmt(dailyWage)}</td></tr>
+        <tr><td>미사용 연차 일수</td><td>${unusedDays}일</td></tr>
+        <tr class="total"><td>최종 예상 연차수당 (세전)</td><td style="color:var(--primary)">${fmt(totalAllowance)}</td></tr>
+      `;
+    }
+
+    ['basePay', 'unusedDays', 'workHours'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
