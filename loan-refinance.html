@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>대출 중도상환수수료 & 갈아타기(대환) 손익 계산기</title>
+  <meta name="description" content="대출 잔액, 기존 금리, 갈아탈 금리, 중도상환수수료율과 경과 기간을 입력해 대환대출 시 예상 수수료, 이자 절감액, 손익분기점(회수 기간)을 10초 만에 비교해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --red-bg: #fee2e2;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; border-radius: 14px; margin-bottom: 16px;
+      background: var(--green-bg);
+    }
+    .result-hero.loss { background: var(--red-bg); }
+    .result-hero .label { font-size: 13px; color: #4e5968; font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: #027a48; margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero.loss .value { color: #b91c1c; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.red { color: var(--red); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>대출 중도상환수수료 & 갈아타기 계산기</h1>
+      <p>중도상환수수료를 내고도 저금리로 대환하는 게 이득인지 바로 비교하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="principal">현재 대출 잔액 (상환할 원금)</label>
+        <div class="input-wrap">
+          <input type="number" id="principal" value="20000" min="0" step="1000" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('principal', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('principal', 10000)">1억</button>
+          <button class="preset-btn" onclick="setVal('principal', 20000)">2억</button>
+          <button class="preset-btn" onclick="setVal('principal', 30000)">3억</button>
+          <button class="preset-btn" onclick="setVal('principal', 50000)">5억</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label for="oldRate">기존 대출 금리 (연)</label>
+          <div class="input-wrap">
+            <input type="number" id="oldRate" value="4.8" min="0" max="25" step="0.1" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="newRate">갈아탈 금리 (연)</label>
+          <div class="input-wrap">
+            <input type="number" id="newRate" value="3.8" min="0" max="25" step="0.1" />
+            <span>%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="remainMonths">남은 대출 기간 (원리금균등 기준)</label>
+        <div class="input-wrap">
+          <input type="number" id="remainMonths" value="120" min="1" max="480" step="12" />
+          <span>개월</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('remainMonths', 36)">3년 (36개월)</button>
+          <button class="preset-btn" onclick="setVal('remainMonths', 60)">5년 (60개월)</button>
+          <button class="preset-btn" onclick="setVal('remainMonths', 120)">10년 (120개월)</button>
+          <button class="preset-btn" onclick="setVal('remainMonths', 240)">20년 (240개월)</button>
+          <button class="preset-btn" onclick="setVal('remainMonths', 360)">30년 (360개월)</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="feeRate">중도상환수수료율</label>
+          <div class="input-wrap">
+            <input type="number" id="feeRate" value="0.65" min="0" max="5" step="0.05" />
+            <span>%</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('feeRate', 0.65)">주담대 0.65%</button>
+            <button class="preset-btn" onclick="setVal('feeRate', 0.15)">신용 0.15%</button>
+            <button class="preset-btn" onclick="setVal('feeRate', 1.2)">기존 1.2%</button>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="elapsedMonths">대출 실행 후 경과</label>
+          <div class="input-wrap">
+            <input type="number" id="elapsedMonths" value="12" min="0" max="60" step="1" />
+            <span>개월</span>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setVal('elapsedMonths', 6)">6개월</button>
+            <button class="preset-btn" onclick="setVal('elapsedMonths', 12)">1년</button>
+            <button class="preset-btn" onclick="setVal('elapsedMonths', 24)">2년</button>
+            <button class="preset-btn" onclick="setVal('elapsedMonths', 36)">3년+(면제)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero" id="resultHero">
+        <div class="label" id="heroLabel">갈아타기 시 최종 순이익 (이자 절감 - 수수료)</div>
+        <div class="value" id="netBenefit">0원</div>
+        <div class="sub-val" id="heroSub">갈아타는 것이 유리합니다</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">예상 중도상환수수료</div>
+          <div class="s-val red" id="feeBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">수수료 회수 기간 (손익분기점)</div>
+          <div class="s-val" id="breakEvenBox">0개월</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">기존 대출 vs 갈아타기 상세 비교</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 중도상환수수료는 <strong>대출 실행 후 3년(36개월) 경과 시 면제</strong>되며, 3년 미만은 잔존기간에 비례해 매일 줄어듭니다.<br />
+        * 실제 대환 시에는 인지세(50% 부담, 5천만~1억 3.5만 원·1억~10억 7.5만 원) 및 근저당권 말소비용 등 소액 부대비용이 추가될 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 중도상환수수료율이 예전보다 많이 낮아졌나요?</h3>
+      <p>네. 금융당국의 실비용 기준 개편 이후 시중은행 신규 대출의 중도상환수수료율이 기존 1.2~1.4%에서 <strong>주담대 0.6~0.7%대, 신용대출 0.1~0.2%대</strong>로 크게 낮아져 갈아타기 문턱이 훨씬 줄어들었습니다.</p>
+      <h3>2. 금리가 몇 %p 이상 낮아지면 갈아타는 게 유리한가요?</h3>
+      <p>보통 남은 기간이 3년 이상이고 금리가 <strong>0.5%p 이상</strong> 낮아진다면 중도상환수수료를 내고도 수개월 내에 회수되어 이득인 경우가 많습니다. 위 손익분기점(회수 기간)과 앞으로의 보유 예정 기간을 비교해 결정하세요.</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calcMonthly(principal, annualRate, months) {
+      if (principal <= 0 || months <= 0) return 0;
+      const r = (annualRate / 100) / 12;
+      if (r === 0) return principal / months;
+      return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+    }
+
+    function calculate() {
+      const principal = (parseFloat(document.getElementById('principal').value) || 0) * 10000;
+      const oldRate = Math.max(0, parseFloat(document.getElementById('oldRate').value) || 0);
+      const newRate = Math.max(0, parseFloat(document.getElementById('newRate').value) || 0);
+      const remainMonths = Math.max(1, parseInt(document.getElementById('remainMonths').value, 10) || 120);
+      const feeRate = Math.max(0, parseFloat(document.getElementById('feeRate').value) || 0);
+      const elapsed = Math.max(0, parseInt(document.getElementById('elapsedMonths').value, 10) || 0);
+
+      const oldMonthly = calcMonthly(principal, oldRate, remainMonths);
+      const newMonthly = calcMonthly(principal, newRate, remainMonths);
+
+      const oldTotalInt = Math.max(0, oldMonthly * remainMonths - principal);
+      const newTotalInt = Math.max(0, newMonthly * remainMonths - principal);
+
+      const totalSaving = oldTotalInt - newTotalInt;
+      const monthlySaving = oldMonthly - newMonthly;
+
+      const remainFeeRatio = Math.max(0, (36 - elapsed) / 36);
+      const fee = principal * (feeRate / 100) * remainFeeRatio;
+
+      const netBenefit = totalSaving - fee;
+
+      const hero = document.getElementById('resultHero');
+      const heroLabel = document.getElementById('heroLabel');
+      const netBenefitEl = document.getElementById('netBenefit');
+      const heroSub = document.getElementById('heroSub');
+
+      if (netBenefit >= 0) {
+        hero.className = 'result-hero';
+        heroLabel.textContent = '갈아타기 시 최종 순이익 (이자 절감 - 수수료)';
+        netBenefitEl.textContent = `+ ${fmt(netBenefit)}`;
+        heroSub.textContent = `금리 ${(oldRate - newRate).toFixed(2)}%p 인하 · 갈아타는 것이 유리합니다`;
+      } else {
+        hero.className = 'result-hero loss';
+        heroLabel.textContent = '갈아타기 시 예상 손실';
+        netBenefitEl.textContent = `- ${fmt(Math.abs(netBenefit))}`;
+        heroSub.textContent = '수수료가 이자 절감액보다 커서 기존 대출 유지가 유리합니다';
+      }
+
+      document.getElementById('feeBox').textContent = elapsed >= 36 ? '0원 (3년 경과 면제)' : fmt(fee);
+
+      const breakEvenEl = document.getElementById('breakEvenBox');
+      if (fee <= 0 && monthlySaving > 0) {
+        breakEvenEl.textContent = '즉시 이득 (0개월)';
+      } else if (monthlySaving > 0) {
+        const beMonths = Math.ceil(fee / monthlySaving);
+        breakEvenEl.textContent = `약 ${beMonths}개월`;
+      } else {
+        breakEvenEl.textContent = '회수 불가';
+      }
+
+      document.getElementById('tipBox').innerHTML = monthlySaving > 0
+        ? `<strong>월 부담 변화:</strong> 매월 납입금이 <strong>${fmt(oldMonthly)}</strong>에서 <strong>${fmt(newMonthly)}</strong>으로 <strong>월 ${fmt(monthlySaving)}</strong> 줄어듭니다.`
+        : `<strong>주의:</strong> 갈아탈 금리가 기존 금리와 같거나 높아 월 납입금 절감 효과가 없습니다.`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>기존 대출 월 납입금 (${oldRate.toFixed(2)}%)</td><td>${fmt(oldMonthly)}</td></tr>
+        <tr><td>대환 후 월 납입금 (${newRate.toFixed(2)}%)</td><td>${fmt(newMonthly)}</td></tr>
+        <tr><td>기존 잔여 총 이자 (${remainMonths}개월)</td><td>${fmt(oldTotalInt)}</td></tr>
+        <tr><td>대환 후 잔여 총 이자 (${remainMonths}개월)</td><td>${fmt(newTotalInt)}</td></tr>
+        <tr><td>총 이자 절감액</td><td style="color:var(--green)">+ ${fmt(totalSaving)}</td></tr>
+        <tr><td>예상 중도상환수수료</td><td style="color:var(--red)">- ${fmt(fee)}</td></tr>
+        <tr class="total"><td>최종 순이익 (절감액 - 수수료)</td><td style="color:${netBenefit >= 0 ? 'var(--primary)' : 'var(--red)'}">${netBenefit >= 0 ? '+' : '-'}${fmt(Math.abs(netBenefit))}</td></tr>
+      `;
+    }
+
+    ['principal', 'oldRate', 'newRate', 'remainMonths', 'feeRate', 'elapsedMonths'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
