@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>해외주식 양도소득세 & 손익통산 절세 계산기 (250만 원 공제)</title>
+  <meta name="description" content="미국주식 등 해외주식 매도 시 250만 원 기본공제와 22% 양도소득세를 계산하고, 손실 종목 매도(손익통산) 시 절세 금액을 바로 확인해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --yellow: #f59e0b;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a {
+      font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 18px 12px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--red); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .value.zero { color: var(--green); }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; }
+
+    .save-box {
+      padding: 14px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 1.6;
+    }
+    .save-box.good { background: #e8faf0; color: #027a48; }
+    .save-box.info { background: var(--primary-bg); color: #1b64da; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>해외주식 양도세 & 손익통산 계산기</h1>
+      <p>연간 250만 원 기본공제와 손실 종목 매도 시 절세 금액을 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="profit">올해 확정 수익 (매도 차익)</label>
+        <div class="input-wrap">
+          <input type="number" id="profit" value="1000" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('profit', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('profit', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('profit', 1000)">1,000만</button>
+          <button class="preset-btn" onclick="setVal('profit', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('profit', 5000)">5,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="loss">올해 확정 손실 (이미 매도한 손실)</label>
+        <div class="input-wrap">
+          <input type="number" id="loss" value="0" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="harvest">연말 추가 매도 예정 손실 종목 (손익통산 시뮬레이션)</label>
+        <span class="hint">물려 있는 손실 종목을 올해 안에 팔면 확정 수익과 상계되어 세금이 줄어듭니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="harvest" value="200" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('harvest', 0)">없음 (0원)</button>
+          <button class="preset-btn" onclick="setVal('harvest', 200)">200만</button>
+          <button class="preset-btn" onclick="setVal('harvest', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('harvest', 1000)">1,000만</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">최종 예상 납부 세액 (양도세 20% + 지방세 2%)</div>
+        <div class="value" id="finalTax">0원</div>
+        <div class="sub-val" id="taxableInfo">과세표준 0원 · 기본공제 250만 원 적용</div>
+      </div>
+
+      <div class="save-box info" id="saveBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">세액 계산 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 해외주식 양도소득세는 매년 1월 1일 ~ 12월 31일 **결제일 기준**으로 합산되며, 다음 해 5월 종합소득세 신고 기간에 신고·납부합니다.<br />
+        * 손실 종목을 연말에 매도해 손익통산 효과를 보려면 미국주식 기준 결제일(T+1 영업일)을 고려해 연말 마지막 거래일 최소 2~3영업일 전에는 매도해야 합니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 250만 원 기본공제는 종목마다 적용되나요?</h3>
+      <p>아니요. 1년 동안 매도한 모든 해외주식의 이익과 손실을 합산(손익통산)한 순수익에서 1년에 딱 한 번 250만 원을 공제합니다.</p>
+      <h3>2. 손실 종목을 팔았다가 바로 다시 사도 되나요?</h3>
+      <p>국내 세법상 해외주식에는 미국식 워시세일(Wash Sale) 규정이 없어, 매도 후 재매수해도 당해 연도 손실 확정이 인정됩니다. (단, 증권사별 이동평균법·선입선출법 산정 방식에 따라 취득단가가 달라질 수 있으니 확인이 필요합니다.)</p>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const profit = (parseFloat(document.getElementById('profit').value) || 0) * 10000;
+      const loss = (parseFloat(document.getElementById('loss').value) || 0) * 10000;
+      const harvest = (parseFloat(document.getElementById('harvest').value) || 0) * 10000;
+
+      const deduction = 2500000;
+      const rate = 0.22;
+
+      // 손익통산(추가 매도) 전
+      const netBefore = Math.max(0, profit - loss);
+      const taxableBefore = Math.max(0, netBefore - deduction);
+      const taxBefore = taxableBefore * rate;
+
+      // 손익통산(추가 매도) 후
+      const netAfter = Math.max(0, profit - loss - harvest);
+      const taxableAfter = Math.max(0, netAfter - deduction);
+      const taxAfter = taxableAfter * rate;
+
+      const savedTax = Math.max(0, taxBefore - taxAfter);
+
+      const finalTaxEl = document.getElementById('finalTax');
+      finalTaxEl.textContent = fmt(taxAfter);
+      finalTaxEl.className = taxAfter === 0 ? 'value zero' : 'value';
+
+      document.getElementById('taxableInfo').textContent =
+        `순수익 ${fmt(netAfter)} · 과세표준 ${fmt(taxableAfter)} (250만 원 공제)`;
+
+      const saveBox = document.getElementById('saveBox');
+      if (taxBefore === 0) {
+        saveBox.className = 'save-box good';
+        saveBox.innerHTML = '<strong>비과세 구간입니다.</strong> 순수익이 250만 원 이하이므로 납부할 양도소득세가 0원입니다.';
+      } else if (savedTax > 0) {
+        saveBox.className = 'save-box good';
+        saveBox.innerHTML = `<strong>손익통산 절세 효과: ${fmt(savedTax)} 절감!</strong><br />추가 손실 매도 전 예상 세금(${fmt(taxBefore)})에서 ${fmt(savedTax)}을 아낄 수 있습니다.`;
+      } else {
+        saveBox.className = 'save-box info';
+        saveBox.innerHTML = `현재 예상 세금은 <strong>${fmt(taxBefore)}</strong>입니다. 보유 중인 손실 종목이 있다면 위 '추가 매도 예정 손실'에 입력해 절세액을 확인해 보세요.`;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>올해 확정 수익</td><td>${fmt(profit)}</td></tr>
+        <tr><td>확정 손실 + 추가 매도 손실</td><td>- ${fmt(loss + harvest)}</td></tr>
+        <tr><td>연간 순수익 (손익통산 후)</td><td>${fmt(netAfter)}</td></tr>
+        <tr><td>기본공제 (연 1회)</td><td>- ${fmt(Math.min(netAfter, deduction))}</td></tr>
+        <tr><td>과세표준 (세금 부과 대상)</td><td>${fmt(taxableAfter)}</td></tr>
+        <tr class="total"><td>최종 예상 납부 세액 (22%)</td><td style="color:${taxAfter > 0 ? 'var(--red)' : 'var(--green)'}">${fmt(taxAfter)}</td></tr>
+      `;
+    }
+
+    ['profit', 'loss', 'harvest'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
