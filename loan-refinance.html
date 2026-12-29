@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
   <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
-  <title>대출 중도상환수수료 & 갈아타기(대환) 손익 계산기</title>
-  <meta name="description" content="대출 잔액, 기존 금리, 갈아탈 금리, 중도상환수수료율과 경과 기간을 입력해 대환대출 시 예상 수수료, 이자 절감액, 손익분기점(회수 기간)을 10초 만에 비교해 보세요." />
+  <title>대출 중도상환수수료 & 갈아타기(대환) 손익 계산기 (원리금·원금균등)</title>
+  <meta name="description" content="대출 잔액, 기존 금리, 갈아탈 금리, 상환 방식(원리금균등·원금균등), 중도상환수수료율과 경과 기간을 입력해 대환대출 시 예상 수수료, 이자 절감액, 손익분기점을 10초 만에 비교해 보세요." />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -62,6 +62,15 @@
     .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
 
     .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.4;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
 
     .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .preset-btn {
@@ -118,10 +127,22 @@
 
     <header>
       <h1>대출 중도상환수수료 & 갈아타기 계산기</h1>
-      <p>중도상환수수료를 내고도 저금리로 대환하는 게 이득인지 바로 비교하세요</p>
+      <p>원리금균등·원금균등 방식별로 대환대출 순이익과 손익분기점을 바로 비교하세요</p>
     </header>
 
     <div class="card">
+      <div class="input-group">
+        <label>상환 방식 선택</label>
+        <div class="tabs-2" id="repayTabs">
+          <button class="tab-btn active" data-type="equalPI" onclick="setRepayType('equalPI')">
+            원리금균등 상환<br><strong>매월 동일한 금액 납입</strong>
+          </button>
+          <button class="tab-btn" data-type="equalP" onclick="setRepayType('equalP')">
+            원금균등 상환<br><strong>매월 원금 동일 · 이자 감소</strong>
+          </button>
+        </div>
+      </div>
+
       <div class="input-group">
         <label for="principal">현재 대출 잔액 (상환할 원금)</label>
         <div class="input-wrap">
@@ -155,7 +176,7 @@
       </div>
 
       <div class="input-group">
-        <label for="remainMonths">남은 대출 기간 (원리금균등 기준)</label>
+        <label for="remainMonths">남은 대출 기간</label>
         <div class="input-wrap">
           <input type="number" id="remainMonths" value="120" min="1" max="480" step="12" />
           <span>개월</span>
@@ -222,7 +243,7 @@
     <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
 
     <div class="card">
-      <div class="card-title">기존 대출 vs 갈아타기 상세 비교</div>
+      <div class="card-title" id="tableTitle">기존 대출 vs 갈아타기 상세 비교 (원리금균등)</div>
       <table>
         <tbody id="detailBody"></tbody>
       </table>
@@ -234,14 +255,16 @@
 
     <div class="card faq">
       <div class="card-title">자주 묻는 핵심 기준</div>
-      <h3>1. 중도상환수수료율이 예전보다 많이 낮아졌나요?</h3>
-      <p>네. 금융당국의 실비용 기준 개편 이후 시중은행 신규 대출의 중도상환수수료율이 기존 1.2~1.4%에서 <strong>주담대 0.6~0.7%대, 신용대출 0.1~0.2%대</strong>로 크게 낮아져 갈아타기 문턱이 훨씬 줄어들었습니다.</p>
+      <h3>1. 원리금균등과 원금균등, 갈아탈 때 어떤 차이가 있나요?</h3>
+      <p><strong>원금균등</strong>은 초반에 원금을 더 빠르게 갚아나가기 때문에 총 이자 부담이 원리금균등보다 적고, 대환 시 초반 월 이자 절감 폭이 커서 수수료 회수 기간도 다소 짧아집니다. 다만 첫 달 납입금이 원리금균등보다 높습니다.</p>
       <h3>2. 금리가 몇 %p 이상 낮아지면 갈아타는 게 유리한가요?</h3>
       <p>보통 남은 기간이 3년 이상이고 금리가 <strong>0.5%p 이상</strong> 낮아진다면 중도상환수수료를 내고도 수개월 내에 회수되어 이득인 경우가 많습니다. 위 손익분기점(회수 기간)과 앞으로의 보유 예정 기간을 비교해 결정하세요.</p>
     </div>
   </div>
 
   <script>
+    let repayType = 'equalPI';
+
     function fmt(n) {
       return Math.round(n).toLocaleString('ko-KR') + '원';
     }
@@ -251,7 +274,15 @@
       calculate();
     }
 
-    function calcMonthly(principal, annualRate, months) {
+    function setRepayType(type) {
+      repayType = type;
+      document.querySelectorAll('#repayTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      calculate();
+    }
+
+    function calcEqualPIMonthly(principal, annualRate, months) {
       if (principal <= 0 || months <= 0) return 0;
       const r = (annualRate / 100) / 12;
       if (r === 0) return principal / months;
@@ -266,56 +297,109 @@
       const feeRate = Math.max(0, parseFloat(document.getElementById('feeRate').value) || 0);
       const elapsed = Math.max(0, parseInt(document.getElementById('elapsedMonths').value, 10) || 0);
 
-      const oldMonthly = calcMonthly(principal, oldRate, remainMonths);
-      const newMonthly = calcMonthly(principal, newRate, remainMonths);
-
-      const oldTotalInt = Math.max(0, oldMonthly * remainMonths - principal);
-      const newTotalInt = Math.max(0, newMonthly * remainMonths - principal);
-
-      const totalSaving = oldTotalInt - newTotalInt;
-      const monthlySaving = oldMonthly - newMonthly;
-
       const remainFeeRatio = Math.max(0, (36 - elapsed) / 36);
       const fee = principal * (feeRate / 100) * remainFeeRatio;
 
+      let oldTotalInt = 0;
+      let newTotalInt = 0;
+      let oldPayPrimary = 0;
+      let newPayPrimary = 0;
+      let oldPayAvg = 0;
+      let newPayAvg = 0;
+      let breakEvenText = '회수 불가';
+
+      if (repayType === 'equalPI') {
+        oldPayPrimary = calcEqualPIMonthly(principal, oldRate, remainMonths);
+        newPayPrimary = calcEqualPIMonthly(principal, newRate, remainMonths);
+        oldTotalInt = Math.max(0, oldPayPrimary * remainMonths - principal);
+        newTotalInt = Math.max(0, newPayPrimary * remainMonths - principal);
+
+        const monthlySaving = oldPayPrimary - newPayPrimary;
+        if (fee <= 0 && monthlySaving > 0) {
+          breakEvenText = '즉시 이득 (0개월)';
+        } else if (monthlySaving > 0) {
+          const beMonths = Math.ceil(fee / monthlySaving);
+          breakEvenText = beMonths <= remainMonths ? `약 ${beMonths}개월` : '기간 내 회수 불가';
+        }
+      } else {
+        const monthlyPrincipal = principal / remainMonths;
+        const oldR = (oldRate / 100) / 12;
+        const newR = (newRate / 100) / 12;
+
+        oldTotalInt = principal * oldR * (remainMonths + 1) / 2;
+        newTotalInt = principal * newR * (remainMonths + 1) / 2;
+
+        oldPayPrimary = monthlyPrincipal + principal * oldR; // 첫 달 납입금
+        newPayPrimary = monthlyPrincipal + principal * newR; // 첫 달 납입금
+        oldPayAvg = (principal + oldTotalInt) / remainMonths;
+        newPayAvg = (principal + newTotalInt) / remainMonths;
+
+        if (fee <= 0 && oldRate > newRate && principal > 0) {
+          breakEvenText = '즉시 이득 (0개월)';
+        } else if (oldRate > newRate && principal > 0) {
+          let cumSave = 0;
+          let beMonth = 0;
+          for (let m = 1; m <= remainMonths; m++) {
+            const remP = principal * ((remainMonths - m + 1) / remainMonths);
+            cumSave += remP * (oldR - newR);
+            if (cumSave >= fee) {
+              beMonth = m;
+              break;
+            }
+          }
+          breakEvenText = beMonth > 0 ? `약 ${beMonth}개월` : '기간 내 회수 불가';
+        }
+      }
+
+      const totalSaving = oldTotalInt - newTotalInt;
       const netBenefit = totalSaving - fee;
+      const primarySaving = oldPayPrimary - newPayPrimary;
 
       const hero = document.getElementById('resultHero');
       const heroLabel = document.getElementById('heroLabel');
       const netBenefitEl = document.getElementById('netBenefit');
       const heroSub = document.getElementById('heroSub');
+      const typeName = repayType === 'equalPI' ? '원리금균등' : '원금균등';
 
       if (netBenefit >= 0) {
         hero.className = 'result-hero';
-        heroLabel.textContent = '갈아타기 시 최종 순이익 (이자 절감 - 수수료)';
+        heroLabel.textContent = `갈아타기 시 최종 순이익 (${typeName})`;
         netBenefitEl.textContent = `+ ${fmt(netBenefit)}`;
         heroSub.textContent = `금리 ${(oldRate - newRate).toFixed(2)}%p 인하 · 갈아타는 것이 유리합니다`;
       } else {
         hero.className = 'result-hero loss';
-        heroLabel.textContent = '갈아타기 시 예상 손실';
+        heroLabel.textContent = `갈아타기 시 예상 손실 (${typeName})`;
         netBenefitEl.textContent = `- ${fmt(Math.abs(netBenefit))}`;
         heroSub.textContent = '수수료가 이자 절감액보다 커서 기존 대출 유지가 유리합니다';
       }
 
       document.getElementById('feeBox').textContent = elapsed >= 36 ? '0원 (3년 경과 면제)' : fmt(fee);
+      document.getElementById('breakEvenBox').textContent = breakEvenText;
+      document.getElementById('tableTitle').textContent = `기존 대출 vs 갈아타기 상세 비교 (${typeName})`;
 
-      const breakEvenEl = document.getElementById('breakEvenBox');
-      if (fee <= 0 && monthlySaving > 0) {
-        breakEvenEl.textContent = '즉시 이득 (0개월)';
-      } else if (monthlySaving > 0) {
-        const beMonths = Math.ceil(fee / monthlySaving);
-        breakEvenEl.textContent = `약 ${beMonths}개월`;
+      const tipBox = document.getElementById('tipBox');
+      if (primarySaving > 0) {
+        if (repayType === 'equalPI') {
+          tipBox.innerHTML = `<strong>월 부담 변화:</strong> 매월 납입금이 <strong>${fmt(oldPayPrimary)}</strong>에서 <strong>${fmt(newPayPrimary)}</strong>으로 <strong>월 ${fmt(primarySaving)}</strong> 줄어듭니다.`;
+        } else {
+          tipBox.innerHTML = `<strong>월 부담 변화 (원금균등):</strong> 첫 달 납입금이 <strong>${fmt(oldPayPrimary)}</strong>에서 <strong>${fmt(newPayPrimary)}</strong>으로 <strong>${fmt(primarySaving)}</strong> 줄어들며, 이후 매달 이자가 점점 감소합니다.`;
+        }
       } else {
-        breakEvenEl.textContent = '회수 불가';
+        tipBox.innerHTML = '<strong>주의:</strong> 갈아탈 금리가 기존 금리와 같거나 높아 이자 절감 효과가 없습니다.';
       }
 
-      document.getElementById('tipBox').innerHTML = monthlySaving > 0
-        ? `<strong>월 부담 변화:</strong> 매월 납입금이 <strong>${fmt(oldMonthly)}</strong>에서 <strong>${fmt(newMonthly)}</strong>으로 <strong>월 ${fmt(monthlySaving)}</strong> 줄어듭니다.`
-        : `<strong>주의:</strong> 갈아탈 금리가 기존 금리와 같거나 높아 월 납입금 절감 효과가 없습니다.`;
+      const payRows = repayType === 'equalPI'
+        ? `
+          <tr><td>기존 대출 월 납입금 (${oldRate.toFixed(2)}%)</td><td>${fmt(oldPayPrimary)}</td></tr>
+          <tr><td>대환 후 월 납입금 (${newRate.toFixed(2)}%)</td><td>${fmt(newPayPrimary)}</td></tr>
+        `
+        : `
+          <tr><td>기존 첫 달 납입금 (월평균 ${fmt(oldPayAvg)})</td><td>${fmt(oldPayPrimary)}</td></tr>
+          <tr><td>대환 후 첫 달 납입금 (월평균 ${fmt(newPayAvg)})</td><td>${fmt(newPayPrimary)}</td></tr>
+        `;
 
       document.getElementById('detailBody').innerHTML = `
-        <tr><td>기존 대출 월 납입금 (${oldRate.toFixed(2)}%)</td><td>${fmt(oldMonthly)}</td></tr>
-        <tr><td>대환 후 월 납입금 (${newRate.toFixed(2)}%)</td><td>${fmt(newMonthly)}</td></tr>
+        ${payRows}
         <tr><td>기존 잔여 총 이자 (${remainMonths}개월)</td><td>${fmt(oldTotalInt)}</td></tr>
         <tr><td>대환 후 잔여 총 이자 (${remainMonths}개월)</td><td>${fmt(newTotalInt)}</td></tr>
         <tr><td>총 이자 절감액</td><td style="color:var(--green)">+ ${fmt(totalSaving)}</td></tr>
