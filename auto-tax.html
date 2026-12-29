@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>자동차 취득세·공채 & 할부 월 납입금 계산기 (일반·경차·전기차)</title>
+  <meta name="description" content="차량 가격, 차종(일반·경차·전기차·다자녀), 선수금, 할부 금리와 기간을 입력해 자동차 취득세, 초기 등록비용, 월 할부금을 한 번에 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 480px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn {
+      padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>자동차 취득세 & 할부 계산기</h1>
+      <p>차종별 취득세 감면과 초기 등록비용, 월 할부 납입금을 한 번에 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>차종 및 감면 유형</label>
+        <div class="tabs" id="carTabs">
+          <button class="tab-btn active" data-type="normal" onclick="setCarType('normal')">일반 승용차<br><strong>7%</strong></button>
+          <button class="tab-btn" data-type="compact" onclick="setCarType('compact')">경차<br><strong>4% (75만 감면)</strong></button>
+          <button class="tab-btn" data-type="ev" onclick="setCarType('ev')">전기·수소차<br><strong>7% (140만 감면)</strong></button>
+          <button class="tab-btn" data-type="multi" onclick="setCarType('multi')">다자녀(3자녀+)<br><strong>최대 140만 감면</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="carPrice">차량 가격 (부가세 포함 출고가 또는 매매가)</label>
+        <div class="input-wrap">
+          <input type="number" id="carPrice" value="3500" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('carPrice', 1800)">1,800만</button>
+          <button class="preset-btn" onclick="setVal('carPrice', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('carPrice', 4500)">4,500만</button>
+          <button class="preset-btn" onclick="setVal('carPrice', 6000)">6,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="downPay">선수금 (현금 선납액)</label>
+        <span class="hint">차량 가격에서 선수금을 뺀 나머지 금액으로 할부를 계산합니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="downPay" value="1000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="rate">할부 금리 (연 %)</label>
+          <div class="input-wrap">
+            <input type="number" id="rate" value="4.9" min="0" max="20" step="0.1" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="months">할부 기간</label>
+          <div class="input-wrap">
+            <input type="number" id="months" value="60" min="6" max="120" step="12" />
+            <span>개월</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 월 할부 납입금 (원리금균등)</div>
+        <div class="value" id="monthlyPay">0원</div>
+        <div class="sub-val" id="heroSub">할부 원금 2,500만 원 · 총 이자 0원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">예상 자동차 취득세</div>
+          <div class="s-val" id="acqTaxBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">초기 필요 현금 (선수금+부대비)</div>
+          <div class="s-val green" id="initCashBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">차량 구매 비용 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 신차 취득세는 부가가치세(10%)를 제외한 <strong>공급가액(차량가 ÷ 1.1)</strong>을 과세표준으로 계산합니다.<br />
+        * 공채 할인 비용은 지역·배기량·일일 채권 할인율에 따라 다르며, 본 계산기는 일반적인 추정치(공급가액의 약 0.5%, 경차·전기차 면제)를 반영했습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 하이브리드 차량도 취득세 감면이 되나요?</h3>
+      <p>하이브리드 차량의 취득세 감면(40만 원)은 2024년 말 일몰 종료되어, 현재는 일반 승용차와 동일하게 <strong>7%</strong>가 부과됩니다. 반면 경차(75만 원 한도)와 전기차(140만 원 한도)는 감면 혜택이 유지됩니다.</p>
+      <h3>2. 2자녀 가구도 다자녀 취득세 감면을 받을 수 있나요?</h3>
+      <p>네. 18세 미만 자녀가 2명인 가구도 취득세의 <strong>50%(최대 70만 원 한도)</strong>를 감면받을 수 있으며, 3자녀 이상은 6인승 이하 승용차 기준 최대 140만 원(7인승 이상은 전액 면제)까지 감면됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let carType = 'normal';
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setCarType(type) {
+      carType = type;
+      document.querySelectorAll('#carTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      calculate();
+    }
+
+    function calculate() {
+      const carPrice = (parseFloat(document.getElementById('carPrice').value) || 0) * 10000;
+      const downPay = Math.min(carPrice, (parseFloat(document.getElementById('downPay').value) || 0) * 10000);
+      const rate = Math.max(0, parseFloat(document.getElementById('rate').value) || 0);
+      const months = Math.max(1, parseInt(document.getElementById('months').value, 10) || 60);
+
+      const supplyPrice = carPrice / 1.1; // 부가세 제외 공급가액
+      let rawTax = supplyPrice * 0.07;
+      let discount = 0;
+      let bondCost = supplyPrice * 0.005;
+
+      if (carType === 'compact') {
+        rawTax = supplyPrice * 0.04;
+        discount = Math.min(rawTax, 750000);
+        bondCost = 0;
+      } else if (carType === 'ev') {
+        discount = Math.min(rawTax, 1400000);
+        bondCost = 0;
+      } else if (carType === 'multi') {
+        discount = Math.min(rawTax, 1400000);
+      }
+
+      const acqTax = Math.max(0, rawTax - discount);
+      const miscFee = 50000; // 인지대·번호판 등
+      const totalRegCost = acqTax + bondCost + miscFee;
+      const initCash = downPay + totalRegCost;
+
+      const loanPrincipal = Math.max(0, carPrice - downPay);
+      const r = (rate / 100) / 12;
+      let monthlyPay = 0;
+      if (loanPrincipal > 0) {
+        if (r === 0) monthlyPay = loanPrincipal / months;
+        else monthlyPay = loanPrincipal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+      }
+      const totalInterest = Math.max(0, (monthlyPay * months) - loanPrincipal);
+
+      document.getElementById('monthlyPay').textContent = fmt(monthlyPay);
+      document.getElementById('heroSub').textContent =
+        `할부 원금 ${fmt(loanPrincipal)} · ${months}개월 총 이자 ${fmt(totalInterest)}`;
+      document.getElementById('acqTaxBox').textContent = fmt(acqTax);
+      document.getElementById('initCashBox').textContent = fmt(initCash);
+
+      document.getElementById('tipBox').innerHTML =
+        `<strong>총 구매 비용 요약:</strong> 차량가 + 등록비용 + 할부이자를 모두 합한 총 지출액은 <strong>${fmt(carPrice + totalRegCost + totalInterest)}</strong>입니다.`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>취득세 과세표준 (공급가액)</td><td>${fmt(supplyPrice)}</td></tr>
+        <tr><td>산출 취득세</td><td>${fmt(rawTax)}</td></tr>
+        <tr><td>차종·다자녀 감면액</td><td style="color:var(--green)">- ${fmt(discount)}</td></tr>
+        <tr><td>최종 납부 취득세</td><td>${fmt(acqTax)}</td></tr>
+        <tr><td>공채 할인 및 등록 부대비 (추정)</td><td>${fmt(bondCost + miscFee)}</td></tr>
+        <tr><td>초기 필요 현금 (선수금 + 등록비)</td><td>${fmt(initCash)}</td></tr>
+        <tr class="total"><td>예상 월 할부금 (${months}개월)</td><td style="color:var(--primary)">${fmt(monthlyPay)}</td></tr>
+      `;
+    }
+
+    ['carPrice', 'downPay', 'rate', 'months'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
