@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <title>월배당·커버드콜 ETF 실수령액 계산기 (일반·ISA·연금계좌)</title>
+  <meta name="description" content="월배당·커버드콜 ETF 세후 실수령액과 금융소득종합과세(2,000만 원) 안전선을 일반·ISA·연금계좌별로 비교해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card); border-radius: 16px; padding: 22px 20px;
+      margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; }
+
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: var(--green-bg); border-radius: 14px; margin-bottom: 14px;
+    }
+    .result-hero .label { font-size: 13px; color: #4e5968; font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: #027a48; margin: 4px 0; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav"><a href="/">← 전체 금융 계산기 목록으로</a></div>
+    <header>
+      <h1>월배당·커버드콜 ETF 실수령액 계산기</h1>
+      <p>계좌 유형별 세후 월 배당금과 금융소득종합과세(2,000만 원) 안전선을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="principal">투자 원금</label>
+        <div class="input-wrap">
+          <input type="number" id="principal" value="10000" min="0" step="500" />
+          <span>만 원</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="yieldRate">연 예상 배당률 (세전)</label>
+        <div class="input-wrap">
+          <input type="number" id="yieldRate" value="10" min="0" max="50" step="0.5" />
+          <span>%</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label>계좌 유형</label>
+        <div class="tabs-3" id="accTabs">
+          <button class="tab-btn active" data-acc="normal" onclick="setAcc('normal')">일반계좌<br><strong>15.4%</strong></button>
+          <button class="tab-btn" data-acc="isa" onclick="setAcc('isa')">ISA 계좌<br><strong>9.9% 분리</strong></button>
+          <button class="tab-btn" data-acc="pension" onclick="setAcc('pension')">연금계좌<br><strong>과세이연</strong></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 세후 월 배당금</div>
+        <div class="value" id="netMonthly">0원</div>
+        <div class="sub-val" id="annualInfo">연 세전 0원 · 종과세 안전선 판정</div>
+      </div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 일반계좌 금융소득(이자·배당)이 연 2,000만 원을 초과하면 다른 소득과 합산되어 금융소득종합과세 대상이 될 수 있습니다.<br />
+        * 실제 ETF 분배금 구조(기타소득·특별계정·외국납부세액 등)에 따라 원천징수 방식은 달라질 수 있습니다.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let accType = 'normal';
+    function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function setAcc(t) {
+      accType = t;
+      document.querySelectorAll('#accTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.acc === t));
+      calculate();
+    }
+    function calculate() {
+      const p = (parseFloat(document.getElementById('principal').value) || 0) * 10000;
+      const y = (parseFloat(document.getElementById('yieldRate').value) || 0) / 100;
+      const annualGross = p * y;
+      const monthlyGross = annualGross / 12;
+
+      let taxRate = 0.154;
+      let label = '일반계좌 (15.4%)';
+      if (accType === 'isa') { taxRate = 0.099; label = 'ISA 계좌 (비과세 한도 후 9.9%)'; }
+      if (accType === 'pension') { taxRate = 0; label = '연금계좌 (수령 시점 과세이연)'; }
+
+      const annualTax = annualGross * taxRate;
+      const netAnnual = annualGross - annualTax;
+      const netMonthly = netAnnual / 12;
+      const over20m = annualGross > 20000000;
+
+      document.getElementById('netMonthly').textContent = fmt(netMonthly);
+      document.getElementById('annualInfo').textContent =
+        `연 세전 ${fmt(annualGross)} · ${over20m ? '종과세 2,000만 원 초과 주의' : '종과세 2,000만 원 이내'}`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>계좌 기준</td><td>${label}</td></tr>
+        <tr><td>연 세전 배당금</td><td>${fmt(annualGross)}</td></tr>
+        <tr><td>예상 연간 원천징수세액</td><td style="color:var(--red)">- ${fmt(annualTax)}</td></tr>
+        <tr class="total"><td>세후 월 실수령액</td><td style="color:var(--green)">${fmt(netMonthly)}</td></tr>
+      `;
+    }
+    ['principal', 'yieldRate'].forEach(id => document.getElementById(id).addEventListener('input', calculate));
+    calculate();
+  </script>
+</body>
+</html>
