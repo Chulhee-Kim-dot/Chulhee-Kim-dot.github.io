@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>예금·적금 만기 이자 & 세후 실수령액 계산기 (단리·복리·15.4%·비과세)</title>
+  <meta name="description" content="정기예금과 정기적금의 원금, 금리, 기간을 입력하면 단리·월복리 기준 세전 이자, 15.4% 이자소득세, 세금우대(1.4%)·비과세 만기 실수령액을 바로 계산해 드립니다." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.35;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>예금·적금 만기 이자 계산기</h1>
+      <p>단리·월복리와 15.4% 이자소득세·비과세별 만기 실수령액을 바로 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>상품 유형 선택</label>
+        <div class="tabs-2" id="prodTabs">
+          <button class="tab-btn active" data-prod="deposit" onclick="setProd('deposit')">정기예금 (목돈 한 번에 예치)</button>
+          <button class="tab-btn" data-prod="savings" onclick="setProd('savings')">정기적금 (매월 일정액 적립)</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="amount" id="amountLabel">예치 금액 (원금)</label>
+        <div class="input-wrap">
+          <input type="number" id="amount" value="1000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets" id="amountPresets">
+          <button class="preset-btn" onclick="setVal('amount', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('amount', 1000)">1,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 10000)">1억</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label for="months">가입 기간</label>
+          <div class="input-wrap">
+            <input type="number" id="months" value="12" min="1" max="120" step="1" />
+            <span>개월</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="rate">연 이자율 (세전)</label>
+          <div class="input-wrap">
+            <input type="number" id="rate" value="3.5" min="0" max="30" step="0.1" />
+            <span>%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>이자 계산 방식</label>
+        <div class="tabs-2" id="calcTabs">
+          <button class="tab-btn active" data-calc="simple" onclick="setCalc('simple')">단리 (일반 예·적금)</button>
+          <button class="tab-btn" data-calc="compound" onclick="setCalc('compound')">월복리 (이자에 이자)</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label>이자 과세 유형</label>
+        <div class="tabs-3" id="taxTabs">
+          <button class="tab-btn active" data-tax="0.154" onclick="setTax(0.154)">일반과세<br><strong>15.4%</strong></button>
+          <button class="tab-btn" data-tax="0.014" onclick="setTax(0.014)">세금우대<br><strong>1.4%</strong></button>
+          <button class="tab-btn" data-tax="0" onclick="setTax(0)">비과세<br><strong>0%</strong></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">만기 세후 실수령액</div>
+        <div class="value" id="finalAmt">0원</div>
+        <div class="sub-val" id="heroSub">원금 0원 + 세후 이자 0원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">총 납입 원금</div>
+          <div class="s-val" id="principalBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">세후 이자 수익</div>
+          <div class="s-val green" id="netInterestBox">+ 0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">만기 정산 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 이자소득세(14%)와 지방소득세(1.4%)를 합한 15.4%는 원 단위 절사 기준으로 계산했습니다.<br />
+        * 연간 이자·배당소득 합계가 2,000만 원을 초과하면 금융소득종합과세 대상이 될 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 같은 금리인데 적금 이자가 예금의 절반 정도인 이유는?</h3>
+      <p>예금은 첫날부터 전액에 대해 12개월 치 이자가 붙지만, 적금은 매달 나눠서 넣기 때문에 첫 달 돈은 12개월, 마지막 달 돈은 1개월 치 이자만 붙습니다. 따라서 같은 연 이자율이라면 적금 총이자는 예금의 약 <strong>54%(12개월 기준)</strong> 수준입니다.</p>
+      <h3>2. 세금우대(1.4%)와 비과세(0%)는 누가 받을 수 있나요?</h3>
+      <p>신협·새마을금고·농축수협 등 상호금융권 조합원은 1인당 <strong>3,000만 원 한도</strong>로 농어촌특별세 1.4%만 내는 세금우대 혜택을 받을 수 있습니다. 비과세 종합저축(5,000만 원 한도)은 만 65세 이상 고령자, 장애인 등이 대상입니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let prodType = 'deposit';
+    let calcType = 'simple';
+    let taxRate = 0.154;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setProd(type) {
+      prodType = type;
+      document.querySelectorAll('#prodTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.prod === type);
+      });
+      const label = document.getElementById('amountLabel');
+      const presets = document.getElementById('amountPresets');
+      if (type === 'deposit') {
+        label.textContent = '예치 금액 (원금)';
+        document.getElementById('amount').value = 1000;
+        presets.innerHTML = `
+          <button class="preset-btn" onclick="setVal('amount', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('amount', 1000)">1,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 3000)">3,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('amount', 10000)">1억</button>
+        `;
+      } else {
+        label.textContent = '월 적립 금액';
+        document.getElementById('amount').value = 100;
+        presets.innerHTML = `
+          <button class="preset-btn" onclick="setVal('amount', 30)">월 30만</button>
+          <button class="preset-btn" onclick="setVal('amount', 50)">월 50만</button>
+          <button class="preset-btn" onclick="setVal('amount', 100)">월 100만</button>
+          <button class="preset-btn" onclick="setVal('amount', 200)">월 200만</button>
+          <button class="preset-btn" onclick="setVal('amount', 300)">월 300만</button>
+        `;
+      }
+      calculate();
+    }
+
+    function setCalc(type) {
+      calcType = type;
+      document.querySelectorAll('#calcTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.calc === type);
+      });
+      calculate();
+    }
+
+    function setTax(rate) {
+      taxRate = rate;
+      document.querySelectorAll('#taxTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.tax) === rate);
+      });
+      calculate();
+    }
+
+    function calculate() {
+      const amt = (parseFloat(document.getElementById('amount').value) || 0) * 10000;
+      const months = Math.max(1, parseInt(document.getElementById('months').value, 10) || 12);
+      const rate = Math.max(0, parseFloat(document.getElementById('rate').value) || 0) / 100;
+
+      let totalPrincipal = 0;
+      let grossInterest = 0;
+
+      if (prodType === 'deposit') {
+        totalPrincipal = amt;
+        if (calcType === 'simple') {
+          grossInterest = amt * rate * (months / 12);
+        } else {
+          grossInterest = amt * (Math.pow(1 + rate / 12, months) - 1);
+        }
+      } else {
+        totalPrincipal = amt * months;
+        if (calcType === 'simple') {
+          grossInterest = amt * (months * (months + 1) / 2) * (rate / 12);
+        } else {
+          if (rate === 0) {
+            grossInterest = 0;
+          } else {
+            const mr = rate / 12;
+            const maturity = amt * (1 + mr) * (Math.pow(1 + mr, months) - 1) / mr;
+            grossInterest = maturity - totalPrincipal;
+          }
+        }
+      }
+
+      const tax = Math.floor((grossInterest * taxRate) / 10) * 10;
+      const netInterest = Math.max(0, grossInterest - tax);
+      const finalAmt = totalPrincipal + netInterest;
+
+      const normalTax = Math.floor((grossInterest * 0.154) / 10) * 10;
+      const taxSaved = Math.max(0, normalTax - tax);
+
+      document.getElementById('finalAmt').textContent = fmt(finalAmt);
+      document.getElementById('heroSub').textContent =
+        `원금 ${fmt(totalPrincipal)} + 세후 이자 ${fmt(netInterest)}`;
+      document.getElementById('principalBox').textContent = fmt(totalPrincipal);
+      document.getElementById('netInterestBox').textContent = `+ ${fmt(netInterest)}`;
+
+      const tipBox = document.getElementById('tipBox');
+      if (taxRate === 0.154) {
+        tipBox.innerHTML = `<strong>절세 팁:</strong> 상호금융 세금우대(1.4%)나 비과세(0%) 계좌를 활용하면 이자소득세 중 최대 <strong>${fmt(normalTax)}</strong>을 아낄 수 있습니다.`;
+      } else {
+        tipBox.innerHTML = `<strong>절세 효과 확인!</strong> 일반과세(15.4%) 대비 세금을 <strong>${fmt(taxSaved)}</strong> 아껴서 그만큼 만기 수령액이 늘어났습니다.`;
+      }
+
+      const taxLabel = taxRate === 0.154 ? '일반과세 (15.4%)' : (taxRate === 0.014 ? '세금우대 (1.4%)' : '비과세 (0%)');
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>총 납입 원금</td><td>${fmt(totalPrincipal)}</td></tr>
+        <tr><td>세전 이자 (${calcType === 'simple' ? '단리' : '월복리'})</td><td>+ ${fmt(grossInterest)}</td></tr>
+        <tr><td>이자소득세 (${taxLabel})</td><td style="color:var(--red)">- ${fmt(tax)}</td></tr>
+        <tr><td>세후 이자 수익</td><td style="color:var(--green)">+ ${fmt(netInterest)}</td></tr>
+        <tr class="total"><td>만기 세후 실수령액</td><td style="color:var(--primary)">${fmt(finalAmt)}</td></tr>
+      `;
+    }
+
+    ['amount', 'months', 'rate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
