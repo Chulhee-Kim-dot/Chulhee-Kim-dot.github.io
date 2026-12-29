@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>2027 실업급여 수급액 & 수급기간 계산기 (하한액 68,480원 반영)</title>
+  <meta name="description" content="2027년 최저임금(10,700원) 기준 실업급여 하한액(68,480원)을 반영해 나이, 고용보험 가입기간, 퇴직 전 월급별 1일 구직급여액과 총 예상 수령액을 바로 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tabs-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    @media (max-width: 480px) {
+      .tabs-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.4;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: #f9fafb; border-radius: 14px; margin-bottom: 16px;
+    }
+    .result-hero .label { font-size: 13px; color: var(--sub); font-weight: 600; }
+    .result-hero .value { font-size: 32px; font-weight: 800; color: var(--primary); margin: 4px 0; letter-spacing: -0.5px; }
+    .result-hero .sub-val { font-size: 13px; color: #4e5968; font-weight: 600; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .summary-item .s-val.green { color: var(--green); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--green-bg); color: #027a48;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>2027 실업급여 수급액 & 수급기간 계산기</h1>
+      <p>2027년 최저임금 기준 하한액(68,480원)을 반영해 예상 수령액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label>퇴사 당시 연령 (또는 장애인 여부)</label>
+        <div class="tabs-2" id="ageTabs">
+          <button class="tab-btn active" data-age="under50" onclick="setAge('under50')">만 50세 미만</button>
+          <button class="tab-btn" data-age="over50" onclick="setAge('over50')">만 50세 이상 · 장애인</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>고용보험 총 가입기간</label>
+        <div class="tabs-5" id="periodTabs">
+          <button class="tab-btn" data-period="0" onclick="setPeriod(0)">1년 미만</button>
+          <button class="tab-btn active" data-period="1" onclick="setPeriod(1)">1~3년</button>
+          <button class="tab-btn" data-period="2" onclick="setPeriod(2)">3~5년</button>
+          <button class="tab-btn" data-period="3" onclick="setPeriod(3)">5~10년</button>
+          <button class="tab-btn" data-period="4" onclick="setPeriod(4)">10년 이상</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="avgSalary">퇴사 전 3개월 월평균 세전 급여</label>
+        <span class="hint">1일 평균임금의 60%로 산정되며, 하한액(68,480원)보다 낮으면 하한액이 적용됩니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="avgSalary" value="300" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('avgSalary', 220)">220만</button>
+          <button class="preset-btn" onclick="setVal('avgSalary', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('avgSalary', 350)">350만</button>
+          <button class="preset-btn" onclick="setVal('avgSalary', 450)">450만</button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="workHours">1일 소정근로시간 (일반 직장인은 8시간)</label>
+        <div class="input-wrap">
+          <input type="number" id="workHours" value="8" min="1" max="8" step="1" />
+          <span>시간</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero">
+        <div class="label">예상 총 실업급여 수령액</div>
+        <div class="value" id="totalAmt">0원</div>
+        <div class="sub-val" id="heroSub">소정급여일수 150일 · 1일 68,480원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">1일 구직급여액</div>
+          <div class="s-val" id="dailyBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">월 예상 수령액 (30일 기준)</div>
+          <div class="s-val green" id="monthlyBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">실업급여 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 2027년 1월 1일 이후 이직자 기준(최저임금 10,700원 × 80% × 소정근로시간)입니다.<br />
+        * 2027년 하한액(68,480원)이 기존 정액 상한액(68,100원)을 넘어서므로 현행법상 하한액이 우선 적용되며, 하한액의 103% 연동 개편안(약 70,534원) 시행 여부에 따라 상한액은 추후 소폭 상향될 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 실업급여를 받기 위한 최소 조건은 무엇인가요?</h3>
+      <p>이직일 이전 18개월 동안 고용보험 피보험단위기간(유급근로일)이 <strong>180일 이상</strong>이어야 하며, 권고사직·계약만료·정년퇴직 등 <strong>비자발적 퇴사</strong> 사유에 해당해야 합니다.</p>
+      <h3>2. 실업급여 신청 기한이 있나요?</h3>
+      <p>퇴직 다음 날부터 <strong>12개월 이내</strong>에 신청하고 수급을 마쳐야 합니다. 수급기간이 남아 있더라도 퇴직 후 1년이 지나면 남은 금액을 받을 수 없으므로 퇴사 직후 바로 신청하는 것이 유리합니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let ageGroup = 'under50';
+    let periodIdx = 1;
+
+    const daysTable = {
+      under50: [120, 150, 180, 210, 240],
+      over50:  [120, 180, 210, 240, 270]
+    };
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setAge(val) {
+      ageGroup = val;
+      document.querySelectorAll('#ageTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.age === val);
+      });
+      calculate();
+    }
+
+    function setPeriod(idx) {
+      periodIdx = idx;
+      document.querySelectorAll('#periodTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.period, 10) === idx);
+      });
+      calculate();
+    }
+
+    function calculate() {
+      const avgSalary = (parseFloat(document.getElementById('avgSalary').value) || 0) * 10000;
+      const hours = Math.min(8, Math.max(1, parseFloat(document.getElementById('workHours').value) || 8));
+
+      const days = daysTable[ageGroup][periodIdx];
+      const rawDaily = (avgSalary / 30) * 0.6;
+
+      // 2027년 최저임금 10,700원 기준 하한액 (시간당 8,560원)
+      const lowerLimit = 10700 * 0.8 * hours;
+      // 현행 상한액(68,100원)보다 8시간 하한액(68,480원)이 높으므로 하한액 우선 적용
+      const upperLimit = Math.max(68100, lowerLimit);
+
+      let dailyPay = rawDaily;
+      let limitNote = '평균임금 60% 적용';
+      if (dailyPay < lowerLimit) {
+        dailyPay = lowerLimit;
+        limitNote = '2027년 하한액 적용';
+      } else if (dailyPay > upperLimit) {
+        dailyPay = upperLimit;
+        limitNote = '상한액 적용';
+      }
+
+      const monthlyPay = dailyPay * 30;
+      const totalPay = dailyPay * days;
+
+      document.getElementById('totalAmt').textContent = fmt(totalPay);
+      document.getElementById('heroSub').textContent =
+        `소정급여일수 ${days}일 (약 ${(days / 30).toFixed(1)}개월) · ${limitNote}`;
+      document.getElementById('dailyBox').textContent = fmt(dailyPay);
+      document.getElementById('monthlyBox').textContent = fmt(monthlyPay);
+
+      document.getElementById('tipBox').innerHTML =
+        `<strong>조기재취업수당 안내:</strong> 소정급여일수(${days}일)의 절반(${Math.floor(days / 2)}일) 이상을 남기고 재취업해 12개월 이상 계속 근무하면, 남은 실업급여의 <strong>50%</strong>를 일시금으로 받을 수 있습니다.`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>퇴사 전 1일 평균임금의 60%</td><td>${fmt(rawDaily)}</td></tr>
+        <tr><td>2027년 1일 하한액 (${hours}시간 기준)</td><td>${fmt(lowerLimit)}</td></tr>
+        <tr><td>최종 적용 1일 구직급여액</td><td>${fmt(dailyPay)}</td></tr>
+        <tr><td>소정급여일수 (수급기간)</td><td>${days}일</td></tr>
+        <tr class="total"><td>총 예상 수령액</td><td style="color:var(--primary)">${fmt(totalPay)}</td></tr>
+      `;
+    }
+
+    ['avgSalary', 'workHours'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
