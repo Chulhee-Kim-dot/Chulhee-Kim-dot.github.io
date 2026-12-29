@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="4psyp-GVb2nJLVyYrvr3UJhfemgj-HCRI42NMFCvjfI" />
+  <meta name="naver-site-verification" content="2c3488ae8395e520a5b5a18b9630a47fadf44601" />
+  <title>프리랜서·부업 종합소득세 & 단순경비율 환급·납부 계산기 (2.2%·3.3%)</title>
+  <meta name="description" content="프리랜서·N잡러의 연간 수입과 단순경비율, 기납부 원천징수(2.2%·3.3%)를 입력해 5월 종합소득세 예상 환급액 또는 추가 납부액을 10초 만에 계산해 보세요." />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #3182f6;
+      --primary-bg: #e8f3ff;
+      --green: #03b26c;
+      --green-bg: #e8faf0;
+      --red: #f04452;
+      --red-bg: #fee2e2;
+      --border: #e5e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top-nav { margin-bottom: 14px; }
+    .top-nav a { font-size: 13px; color: var(--sub); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--primary); }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 14px; color: var(--sub); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #333d4b; }
+    .input-group .hint { font-size: 12px; color: var(--sub); margin-bottom: 8px; display: block; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px; background: #fff; transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--primary); }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; font-size: 18px; font-weight: 700;
+      padding: 12px 0; color: var(--text); text-align: right;
+    }
+    .input-wrap span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer;
+      transition: all 0.15s; line-height: 1.4;
+    }
+    .tab-btn.active {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #f2f4f6; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer;
+    }
+    .preset-btn:hover { background: #e5e8eb; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; border-radius: 14px; margin-bottom: 16px;
+      background: #f9fafb;
+    }
+    .result-hero.refund { background: var(--green-bg); }
+    .result-hero.pay { background: var(--red-bg); }
+    .result-hero .label { font-size: 13px; font-weight: 600; color: #4e5968; }
+    .result-hero .value { font-size: 32px; font-weight: 800; margin: 4px 0; letter-spacing: -0.5px; color: var(--text); }
+    .result-hero.refund .value { color: #027a48; }
+    .result-hero.pay .value { color: #b91c1c; }
+    .result-hero .sub-val { font-size: 13px; color: #333d4b; font-weight: 500; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .summary-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+    .summary-item .s-val { font-size: 17px; font-weight: 700; color: var(--text); }
+
+    .tip-box {
+      font-size: 13px; padding: 12px 14px; border-radius: 10px;
+      font-weight: 500; line-height: 1.55; background: var(--primary-bg); color: #1b64da;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 11px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; color: #333d4b; }
+    tr.total td { background: #f8fbff; font-weight: 700; }
+
+    .ad-slot {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px;
+      text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 16px; background: #fff;
+    }
+
+    .faq h3 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; color: #333d4b; }
+    .faq p { font-size: 13px; color: var(--sub); }
+    .note { font-size: 12px; color: #8b95a1; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">← 전체 금융 계산기 목록으로</a>
+    </div>
+
+    <header>
+      <h1>프리랜서 종합소득세 & 단순경비율 계산기</h1>
+      <p>단순경비율과 원천징수(2.2%·3.3%)를 반영해 5월 환급액·추가 납부액을 확인하세요</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="revenue">연간 총수입 금액 (세전 프리랜서·부업 매출)</label>
+        <div class="input-wrap">
+          <input type="number" id="revenue" value="3000" min="0" step="100" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('revenue', 1500)">1,500만</button>
+          <button class="preset-btn" onclick="setVal('revenue', 2400)">2,400만</button>
+          <button class="preset-btn" onclick="setVal('revenue', 3600)">3,600만</button>
+          <button class="preset-btn" onclick="setVal('revenue', 5000)">5,000만</button>
+          <button class="preset-btn" onclick="setVal('revenue', 7000)">7,000만</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="expenseRate">적용 경비율 (단순경비율 또는 예상 필요경비 비율)</label>
+        <span class="hint">직전 연도 수입이 3,600만 원 미만(인적용역 기준)이면 단순경비율 대상입니다.</span>
+        <div class="input-wrap">
+          <input type="number" id="expenseRate" value="64.1" min="0" max="95" step="0.1" />
+          <span>%</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('expenseRate', 64.1)">일반 프리랜서 (64.1%)</button>
+          <button class="preset-btn" onclick="setVal('expenseRate', 61.7)">학원강사 (61.7%)</button>
+          <button class="preset-btn" onclick="setVal('expenseRate', 79.4)">배달·대리 (79.4%)</button>
+          <button class="preset-btn" onclick="setVal('expenseRate', 50.0)">경비 50%</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>이미 떼인 원천징수 세율 (기납부세액)</label>
+        <div class="tabs" id="withholdTabs">
+          <button class="tab-btn active" data-rate="0.022" onclick="setWithhold(0.022)">2027년 기준<br><strong>2.2%</strong></button>
+          <button class="tab-btn" data-rate="0.033" onclick="setWithhold(0.033)">기존 기준<br><strong>3.3%</strong></button>
+          <button class="tab-btn" data-rate="0" onclick="setWithhold(0)">원천징수 없음<br><strong>0%</strong></button>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="deduction">소득공제 합계 (본인 기본공제 150만 원 + 국민연금·부양가족 등)</label>
+        <span class="hint">1인 가구 기본공제만 적용하면 150만 원, 국민연금·부양가족이 있다면 합산해 입력하세요.</span>
+        <div class="input-wrap">
+          <input type="number" id="deduction" value="150" min="0" step="50" />
+          <span>만 원</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="setVal('deduction', 150)">1인 기본 (150만)</button>
+          <button class="preset-btn" onclick="setVal('deduction', 300)">300만</button>
+          <button class="preset-btn" onclick="setVal('deduction', 500)">500만</button>
+          <button class="preset-btn" onclick="setVal('deduction', 800)">800만</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-hero refund" id="resultHero">
+        <div class="label" id="heroLabel">5월 종합소득세 예상 환급액</div>
+        <div class="value" id="finalDiff">0원</div>
+        <div class="sub-val" id="heroSub">지방소득세 포함 · 표준세액공제 7만 원 반영</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="s-label">최종 결정세액 (지방세 포함)</div>
+          <div class="s-val" id="totalTaxBox">0원</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">이미 낸 원천징수 세금</div>
+          <div class="s-val" id="prepaidBox">0원</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+    </div>
+
+    <div class="ad-slot">광고 / 금융 제휴 배너 영역 (승인 후 삽입)</div>
+
+    <div class="card">
+      <div class="card-title">종합소득세 산출 상세 내역</div>
+      <table>
+        <tbody id="detailBody"></tbody>
+      </table>
+      <p class="note">
+        * 단순경비율 적용 시 인적용역 업종은 수입 4,000만 원 초과분에 대해 초과율(예: 49.7%)이 낮아질 수 있습니다.<br />
+        * 직장인 부업(근로소득 + 사업소득)의 경우 근로소득과 합산되어 과세표준 구간이 올라가므로 실제 세액이 더 높게 나올 수 있습니다.
+      </p>
+    </div>
+
+    <div class="card faq">
+      <div class="card-title">자주 묻는 핵심 기준</div>
+      <h3>1. 단순경비율은 누구나 적용할 수 있나요?</h3>
+      <p>아니요. 인적용역 프리랜서 기준으로 <strong>직전 연도 수입이 3,600만 원 미만</strong>이거나 당해 연도 신규 사업자(당해 수입 7,500만 원 미만)일 때만 적용됩니다. 기준을 넘으면 기준경비율이나 간편장부(실제 경비 증빙)로 신고해야 합니다.</p>
+      <h3>2. 2027년부터 2.2%로 줄어들면 5월에 돈을 더 내게 되나요?</h3>
+      <p>최종 결정세액은 동일하지만 미리 떼인 세금(기납부세액)이 수입의 1.1%만큼 줄어듭니다. 따라서 기존에 소액 환급을 받던 구간이라면 환급액이 줄거나 소액 추가 납부로 바뀔 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    let withholdRate = 0.022;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function setWithhold(rate) {
+      withholdRate = rate;
+      document.querySelectorAll('#withholdTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.rate) === rate);
+      });
+      calculate();
+    }
+
+    function calcIncomeTax(taxBase) {
+      if (taxBase <= 0) return { tax: 0, bracket: '0%' };
+      if (taxBase <= 14000000) return { tax: taxBase * 0.06, bracket: '6%' };
+      if (taxBase <= 50000000) return { tax: taxBase * 0.15 - 1260000, bracket: '15%' };
+      if (taxBase <= 88000000) return { tax: taxBase * 0.24 - 5760000, bracket: '24%' };
+      if (taxBase <= 150000000) return { tax: taxBase * 0.35 - 15440000, bracket: '35%' };
+      if (taxBase <= 300000000) return { tax: taxBase * 0.38 - 19940000, bracket: '38%' };
+      if (taxBase <= 500000000) return { tax: taxBase * 0.40 - 25940000, bracket: '40%' };
+      if (taxBase <= 1000000000) return { tax: taxBase * 0.42 - 35940000, bracket: '42%' };
+      return { tax: taxBase * 0.45 - 65940000, bracket: '45%' };
+    }
+
+    function calculate() {
+      const revenue = (parseFloat(document.getElementById('revenue').value) || 0) * 10000;
+      const expRate = Math.min(95, Math.max(0, parseFloat(document.getElementById('expenseRate').value) || 0));
+      const deduction = (parseFloat(document.getElementById('deduction').value) || 0) * 10000;
+
+      const expenses = revenue * (expRate / 100);
+      const incomeAmt = Math.max(0, revenue - expenses);
+      const taxBase = Math.max(0, incomeAmt - deduction);
+
+      const res = calcIncomeTax(taxBase);
+      const calcTax = Math.max(0, res.tax);
+      const stdCredit = Math.min(calcTax, 70000); // 표준세액공제 7만 원
+      const determinedIncomeTax = Math.max(0, calcTax - stdCredit);
+      const localTax = determinedIncomeTax * 0.1;
+      const totalDetermined = determinedIncomeTax + localTax;
+
+      const prepaid = revenue * withholdRate;
+      const diff = totalDetermined - prepaid; // 양수면 추가납부, 음수면 환급
+
+      const hero = document.getElementById('resultHero');
+      const heroLabel = document.getElementById('heroLabel');
+      const finalDiff = document.getElementById('finalDiff');
+      const heroSub = document.getElementById('heroSub');
+
+      if (diff < -10) {
+        hero.className = 'result-hero refund';
+        heroLabel.textContent = '5월 종합소득세 예상 환급액';
+        finalDiff.textContent = `+ ${fmt(Math.abs(diff))}`;
+        heroSub.textContent = `이미 낸 세금이 결정세액보다 많아 돌려받을 예상 금액입니다. (적용 세율 ${res.bracket})`;
+      } else if (diff > 10) {
+        hero.className = 'result-hero pay';
+        heroLabel.textContent = '5월 종합소득세 예상 추가 납부액';
+        finalDiff.textContent = fmt(diff);
+        heroSub.textContent = `기납부세액을 제외하고 5월에 추가로 납부할 예상 금액입니다. (적용 세율 ${res.bracket})`;
+      } else {
+        hero.className = 'result-hero refund';
+        heroLabel.textContent = '5월 종합소득세 정산 결과';
+        finalDiff.textContent = '0원';
+        heroSub.textContent = '추가로 내거나 돌려받을 세금이 없습니다.';
+      }
+
+      document.getElementById('totalTaxBox').textContent = fmt(totalDetermined);
+      document.getElementById('prepaidBox').textContent = fmt(prepaid);
+
+      const prepaid22 = revenue * 0.022;
+      const prepaid33 = revenue * 0.033;
+      const diff22 = totalDetermined - prepaid22;
+      const diff33 = totalDetermined - prepaid33;
+
+      const formatDiffText = (d) => d < 0 ? `${fmt(Math.abs(d))} 환급` : `${fmt(d)} 추가 납부`;
+      document.getElementById('tipBox').innerHTML =
+        `<strong>2.2% vs 3.3% 정산 비교:</strong> 같은 수입(${fmt(revenue)})일 때 3.3% 원천징수 시 <strong>${formatDiffText(diff33)}</strong>, 2.2% 적용 시 <strong>${formatDiffText(diff22)}</strong>으로 5월 정산 금액이 달라집니다.`;
+
+      document.getElementById('detailBody').innerHTML = `
+        <tr><td>연간 총수입 금액</td><td>${fmt(revenue)}</td></tr>
+        <tr><td>필요경비 (${expRate.toFixed(1)}%)</td><td>- ${fmt(expenses)}</td></tr>
+        <tr><td>종합소득금액</td><td>${fmt(incomeAmt)}</td></tr>
+        <tr><td>소득공제 합계</td><td>- ${fmt(Math.min(incomeAmt, deduction))}</td></tr>
+        <tr><td>과세표준 (구간 세율 ${res.bracket})</td><td>${fmt(taxBase)}</td></tr>
+        <tr><td>결정세액 (소득세 + 지방세 10%)</td><td>${fmt(totalDetermined)}</td></tr>
+        <tr><td>기납부 원천징수세액 (${(withholdRate * 100).toFixed(1)}%)</td><td>- ${fmt(prepaid)}</td></tr>
+        <tr class="total"><td>최종 예상 ${diff < 0 ? '환급액' : '추가 납부액'}</td><td style="color:${diff < 0 ? 'var(--green)' : 'var(--red)'}">${fmt(Math.abs(diff))}</td></tr>
+      `;
+    }
+
+    ['revenue', 'expenseRate', 'deduction'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>
